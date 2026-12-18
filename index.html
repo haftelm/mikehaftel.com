@@ -440,7 +440,7 @@ const arrowDown = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" st
 
 const home = () => `<section class="stack" aria-label="Portfolio">${PROJECTS.map(p => `
     <a class="tcard" href="#${p.slug}" style="${fontVars(p.font)}">
-      <img src="${cover(p)}" alt="" decoding="async"${p.posSm ? ` style="--pos-sm:${p.posSm}"` : ""}>
+      <img src="${cover(p)}" alt="" decoding="sync" fetchpriority="high"${p.posSm ? ` style="--pos-sm:${p.posSm}"` : ""}>
       ${p.logo
         ? `<h3 class="tlogo" style="--lo:${(1 - (p.logoBase || 1)).toFixed(4)};${p.logoBaseSm ? `--lo-sm:${(1 - p.logoBaseSm).toFixed(4)};` : ""}--lgh:${p.logoH || 1.45}"><img src="${p.logo}" alt="${esc(p.title)}"></h3>`
         : `<h3 class="bt">${esc(p.title)}</h3>`}
@@ -567,6 +567,9 @@ const showWaiting = () => document.querySelectorAll(".tcard.wait").forEach(c => 
 addEventListener("scroll", showWaiting, {passive:true}); // backup for the observer
 const reveal = () => {
   alignTitles();
+  /* phones (Safari especially) download offscreen photos but wait to decode them until they scroll into view, so a
+     card can look empty for a moment; decode every card photo now so the whole page is ready on arrival */
+  document.querySelectorAll(".tcard > img").forEach(i => i.decode?.().catch(() => {}));
   seen?.disconnect();
   if (still.matches || phone.matches || !("IntersectionObserver" in window)) return; // phones: every card is simply there, no fade-in on scroll (card photos load with the page, not lazily, for the same reason)
   document.querySelectorAll(".tcard").forEach(c => { if (c.getBoundingClientRect().top > innerHeight) c.classList.add("wait"); });
