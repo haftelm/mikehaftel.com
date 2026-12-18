@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mike Haftel | Copywriter</title>
+<meta name="claude:search" content="A copywriter's portfolio website with large stacked title cards for campaign work: game trailers, tech brand campaigns, food delivery and print ads, each title set in its brand's typeface. Each project opens a full-screen hero and a case-study page with video, images and credits, plus an About page with expertise and contact details. Clean white editorial layout.">
+<meta name="description" content="Mike Haftel is a San Francisco copywriter with 15 years of agency and in-house experience across gaming, automotive, entertainment, CPG, e-commerce and enterprise tech.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,700;0,800;1,400;1,700&family=Anton&family=Saira+Condensed:wght@700&family=Manrope:wght@700&family=Playfair+Display:ital,wght@0,800;1,800&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/selawik@5.2.1/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/selawik@5.2.1/700.css">
+<style>
+:root{
+  --bg:#fff; --panel:#fff; --ink:#000; --muted:#aaa; --soft:#666; --line:#e6e6e6;
+  --font:"Inter","Helvetica Neue",Arial,sans-serif;
+  --gut:clamp(16px,3vw,31px);
+  /* --gutx: the card stack's side edge (the stack is max 1600px wide and centred). % is of the page width, so scrollbars don't skew it. */
+  --gutx:max(var(--gut), calc((100% - 1600px) / 2 + var(--gut)));
+  --ease:cubic-bezier(.2,.7,.1,1);
+  --r:clamp(10px,1.4vw,18px);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--font);overflow-x:clip}
+a{color:inherit}
+img,video{display:block;max-width:100%}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:10;background:transparent;transition:transform .45s var(--ease),background-color .3s var(--ease);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(32px,2.5vw,36px) calc(var(--gutx) + 4px) 14px} /* 4px inside the card edges: the cards' rounded corners make a flush edge look like it sticks out */
+header.solid{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+header.hide{transform:translateY(-100%)}
+.logo{font-weight:700;font-size:28px;line-height:1.1;text-decoration:none;letter-spacing:-.01em;margin-left:-.064em} /* pulls the M's built-in side space out so its edge meets the cards */
+.logo span{color:var(--muted);margin-left:.25em}
+.logo span::before{content:"/ "}
+nav{display:flex;align-items:center;gap:22px;font-size:17px}
+nav a{text-decoration:none;padding:0;line-height:1.54;border-bottom:1px solid transparent} /* underline sits ~.45em below the baseline, as on the Squarespace site */
+nav a[aria-current=page]{border-bottom-color:currentColor}
+nav a:hover{border-bottom-color:currentColor}
+nav .li{border:0;display:grid;place-items:center end;width:28px;height:28px}
+nav .li svg{width:15px;height:15px}
+.menu{display:none}
+html.menu-open{overflow:hidden} /* the page stays put behind the open menu */
+a:focus-visible,button:focus-visible{outline:2px solid #000;outline-offset:3px}
+@media(max-width:767px){
+  .logo{font-size:20px}
+  .logo span{display:block;margin:0;margin-top:-.1em;color:var(--muted)}
+  .logo span::before{content:none}
+  /* phones: a plain white bar that stays put (no slide-away, no glass); only the open menu is frosted */
+  header,header.solid,header.hide{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none;transition:none}
+  /* phones: the nav folds into a menu button so "Human Copywriter" keeps one line */
+  .menu{display:block;position:relative;width:57px;height:44px;margin-right:-11px;border:0;padding:0;background:none;color:inherit;cursor:pointer}
+  .menu i{position:absolute;left:11px;right:11px;height:1px;background:currentColor;transition:transform .3s var(--ease),top .3s var(--ease)}
+  .menu i:first-child{top:16px}
+  .menu i:last-child{top:27px}
+  header.open .menu i:first-child{top:21.5px;transform:rotate(45deg) scaleX(.8)}
+  header.open .menu i:last-child{top:21.5px;transform:rotate(-45deg) scaleX(.8)}
+  header.open{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
+  /* open: a full-screen frosted page with the links centered, as on the Squarespace site; logo and close button stay on top */
+  nav{position:fixed;inset:0;z-index:-1;height:100vh;height:100dvh;flex-direction:column;justify-content:center;align-items:center;gap:22px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:34px;font-weight:400;letter-spacing:-.005em;visibility:hidden;opacity:0;transition:opacity .25s var(--ease),visibility 0s .25s}
+  header.open nav{visibility:visible;opacity:1;transition:opacity .25s var(--ease)}
+  nav a,nav a[aria-current=page],nav a:hover{line-height:1.2;border-bottom-color:transparent}
+  nav .li{width:auto;height:auto;place-items:center;margin-top:12px}
+  nav .li svg{width:22px;height:22px}
+}
+
+
+/* ---------- brand fonts: one rule, per-project values come in as custom properties
+   --bf family, --bw weight, --bt text-transform, --bls letter-spacing, --bscale size, --blh line-height, --bqi quote style */
+.bt{font-family:var(--bf);font-weight:var(--bw);text-transform:var(--bt,none);letter-spacing:var(--bls,0)}
+
+/* ---------- home: stacked title cards ---------- */
+.stack{display:grid;gap:28px;max-width:1600px;margin:0 auto;padding:18px var(--gut) clamp(40px,6vw,80px)}
+.tcard{position:relative;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:16/8;overflow:hidden;isolation:isolate;
+  border-radius:calc(var(--r) * 1.4);padding:clamp(18px,3.4vw,48px);background:#111;color:#fff;text-decoration:none;
+  opacity:0;transform:translateY(40px) scale(.97);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.tcard.in{opacity:1;transform:none}
+.tcard img{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;
+  transition:transform 1.4s var(--ease)}
+/* Alignment: text-box trims each line box to cap height and baseline, so every card has the same
+   baseline-to-subhead distance whatever the font's built-in spacing. --ink (set by script) pulls each title
+   left by its first letter's built-in side space so title and subhead start on the same edge. */
+.tcard{--ts:clamp(40px,8vw,128px)}
+.tcard h3{margin:0 0 0 var(--ink,0px);font-size:calc(var(--ts) * var(--bscale,1));line-height:var(--blh,.98);text-wrap:balance;
+  text-box:trim-both cap alphabetic;text-shadow:0 1px 2px rgba(0,0,0,.35),0 4px 28px rgba(0,0,0,.45)}
+.tcard .meta{margin:calc(var(--ts) * .34) 0 0;font-size:15px;line-height:1.4;opacity:.9;text-box:trim-both cap alphabetic}
+.tcard .pill{position:absolute;top:clamp(18px,3.4vw,48px);right:clamp(18px,3.4vw,48px);font-size:13px;line-height:1.2;padding:8px 14px;
+  border:1px solid rgba(255,255,255,.7);border-radius:99px;transition:background-color .25s var(--ease),color .25s var(--ease)}
+/* logo titles: the brand's own logo in place of the typed title, turned white to match the other titles.
+   Height is tied to the title size so it scales the same way; the shadow matches the typed titles.
+   logoBase (in the data) is where the main wordmark ends, as a fraction of the file's height; anything below it
+   (like Siege's divider bar) hangs past the baseline so the subhead spacing is measured from the words. 
+   logoH sets the file's height as a multiple of the base title size, chosen per logo so the wordmark's
+   capitals match the cap height of the typed title they replace.  */
+.tcard h3.tlogo img,.tcard:hover h3.tlogo img,.tcard:focus-visible h3.tlogo img{position:static;inset:auto;z-index:auto;transform:none;display:block;height:calc(var(--ts) * var(--lgh,1.45));margin-bottom:calc(var(--ts) * -1 * var(--lgh,1.45) * var(--lo,0));width:auto;max-width:100%;object-fit:contain;object-position:left bottom;
+  filter:brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0,0,0,.35)) drop-shadow(0 4px 20px rgba(0,0,0,.4))}
+/* bottom fade: darkens only the lower edge behind the title and subhead; the rest of the image stays untouched */
+.tcard::after{content:"";position:absolute;inset:auto 0 0 0;height:40%;z-index:-1;pointer-events:none;
+  background:linear-gradient(to top,rgba(0,0,0,.3),rgba(0,0,0,.173) 35%,rgba(0,0,0,.053) 70%,transparent)}
+.tcard:hover img,.tcard:focus-visible img{transform:scale(1.03)}
+.tcard:hover .pill,.tcard:focus-visible .pill{background:#fff;color:#000}
+.tcard:focus-visible{outline:3px solid #000;outline-offset:4px}
+@media(max-width:640px){.tcard .pill{display:none}.tcard > img{object-position:var(--pos-sm,50% 50%)}} /* posSm in the data: where the tall phone crop sits in a wide card image (x% y%) */ /* phones: no "View project" pill, the whole card is the link */
+@media(max-width:640px){.tcard{aspect-ratio:4/5}.tcard h3.tlogo img{margin-bottom:calc(var(--ts) * -1 * var(--lgh,1.45) * var(--lo-sm,var(--lo,0)))}} /* --lo-sm: on phones a logo whose tail would cut through the small subhead sits higher (Rainbow Six's divider line) */ /* wide 16:8 phone cards without the pill are saved in snapshots/index-mobile-cards-wide-nobutton.html */
+
+/* ---------- project hero ---------- */
+.hero{position:relative;min-height:calc(100svh - clamp(32px,2.5vw,36px) - 45px);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:max(0px, clamp(48px,8vw,96px) - 72px) var(--gut) 0;max-width:1100px;margin:0 auto}
+.hero > *{margin:0}
+.hero h1{font-weight:inherit}
+.hero .tag{font-size:16px;line-height:1.2;text-transform:uppercase;margin-bottom:clamp(22px,3vw,34px)}
+.hero .quote{font-size:calc(clamp(28px,4.2vw,46px) * var(--bscale,1));line-height:var(--blh,1.12);font-style:var(--bqi,normal);text-wrap:balance}
+.hero .cite{margin-top:14px;font-size:17px;color:var(--soft);font-style:normal}
+.hero .lede{margin-top:clamp(22px,3vw,34px);max-width:30ch;font-size:calc(clamp(24px,3.4vw,36px) * var(--bscale,1));line-height:var(--blh,1.18);text-wrap:balance}
+/* logo in place of the label, black; body in the site font, bold, sentence case */
+.hero .hlogo{max-width:100%;margin-bottom:clamp(28px,4vw,48px)}
+.hero .hlogo img{display:block;width:calc(clamp(220px,32vw,440px) * var(--hls,1));max-width:100%;height:auto;filter:brightness(0)}
+.hero .lede.site{font-family:var(--font);font-weight:700;text-transform:none;letter-spacing:0;font-style:normal;
+  max-width:36ch;font-size:clamp(19px,calc(15px + 1.1vw),28px);line-height:1.35;text-wrap:pretty}
+.hero > :not(.down){animation:rise .9s var(--ease) both;animation-delay:calc(var(--i,0) * 90ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px);filter:blur(4px)}}
+/* the arrow sits midway between the copy and the bottom of the screen. Auto margins split the free space: 2 parts above the copy, 2 below with the arrow between them; the top padding keeps the copy where the old 96px/120px padding put it. */
+.hero::before{content:"";flex:none;height:0;margin:auto 0}
+.hero .down{position:static;flex:none;margin:auto;width:48px;height:48px;border:1px solid currentColor;border-radius:50%;
+  display:grid;place-items:center;text-decoration:none;animation:bounce 2s infinite}
+.hero .down svg{width:16px;height:16px}
+.vgrid{margin-top:clamp(48px,6vw,80px)}
+.vtitle,.vgrid h2{font-size:clamp(22px,2.4vw,28px);line-height:1.2;margin:0 0 clamp(16px,2vw,24px)}
+.vgrid-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,2.4vw,32px) clamp(16px,2vw,24px)}
+.vgrid figure{margin:0}
+.vgrid figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:var(--soft)}
+@media(max-width:640px){.vgrid-items{grid-template-columns:minmax(0,1fr)}}
+.down.inline{position:relative;margin:clamp(36px,5vw,64px) auto 0;width:48px;height:48px;border:1px solid currentColor;border-radius:50%;
+  display:grid;place-items:center;text-decoration:none;color:inherit;animation:bounce 2s infinite}
+.down.inline svg{width:16px;height:16px}
+/* a glass marble on granite: true gravity arcs (quadratic in, quadratic out), a fast 0.28s fall that reverses instantly at the 10px "floor", a 6px hop, a second crisp landing that bounces straight back up to full height, then it waits about 1s */
+@keyframes bounce{
+  0%{transform:translateY(0);animation-timing-function:cubic-bezier(.11,0,.5,0)}
+  14%{transform:translateY(10px);animation-timing-function:cubic-bezier(.5,1,.89,1)}
+  24.85%{transform:translateY(4px);animation-timing-function:cubic-bezier(.11,0,.5,0)}
+  35.7%{transform:translateY(10px);animation-timing-function:cubic-bezier(.5,1,.89,1)}
+  49.7%,100%{transform:translateY(0)}
+}
+@media(max-width:767px){.hero{min-height:calc(100svh - 90px)}} /* the header is 90px tall here (two-line name), so the intro still ends at the bottom of the screen */
+
+/* ---------- page change ---------- */
+.enter{animation:pagein .6s var(--ease) both}
+@keyframes pagein{from{opacity:0;transform:translateY(10px)}}
+.band{background:var(--panel);padding:clamp(40px,7vw,90px) var(--gut)}
+.band + .band{padding-top:0}
+.plain{padding:0 var(--gut) clamp(24px,4vw,40px)}
+.wrap{max-width:max(640px,min(1240px,calc((100svh - 160px) * 16 / 9)));margin:0 auto} /* player as wide as the page allows while it still fits on screen */
+/* credits: labeled columns under a hairline; Press items stack one per line */
+.credits{display:grid;grid-template-columns:var(--cols);column-gap:clamp(24px,3vw,48px);row-gap:28px;
+  margin:clamp(36px,5vw,56px) 0 0;padding-top:clamp(26px,3.2vw,38px);border-top:1px solid var(--line)}
+.credits > div{min-width:0}
+.credits dt{font-size:13px;line-height:1.3;letter-spacing:.06em;text-transform:uppercase;color:#8a8a8a;margin:0 0 8px}
+.credits dd{margin:0;font-size:17px;line-height:1.45}
+.credits dd > span{display:block;text-wrap:balance}
+.credits dd > span + span{margin-top:12px}
+.credits dd small{display:block;font-size:15px;line-height:1.4;color:#8a8a8a;margin-top:2px;text-wrap:balance} /* grey detail under an award or outlet */
+@media(max-width:767px){.credits{grid-template-columns:repeat(2,minmax(0,1fr))}.credits .wide-col{grid-column:1/-1}}
+.wide{max-width:1240px;margin:0 auto}
+.player{position:relative;aspect-ratio:16/9;background:#000}
+.player video,.player iframe{width:100%;height:100%;border:0;display:block}
+.loopcover{position:absolute;inset:0;overflow:hidden;cursor:pointer;container-type:size;background:linear-gradient(#daf3f3 0 66.6%,#ccced0 66.6% 80%,#eefbfa 80%)} /* the GIF's tiled wall, counter and suds, carried out to the player's edges */
+.loopcover::before{content:"";position:absolute;inset:0 0 auto;height:66.6%;background-image:linear-gradient(90deg,#fbfdfd .6cqh,transparent .6cqh),linear-gradient(#fbfdfd .6cqh,transparent .6cqh);background-size:16.667cqh 16.667cqh;background-position:calc(50cqw - 50cqh) 0}
+.loopcover .fg{position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;width:auto;aspect-ratio:1;object-fit:cover}
+.vcover{position:absolute;inset:0;cursor:pointer;background:#000}
+.vcover img{width:100%;height:100%;object-fit:cover;display:block}
+.vcover:hover .playbtn{transform:scale(1.08)}
+.loopcover .playbtn,.vcover .playbtn{position:absolute;left:50%;top:50%;width:clamp(56px,7vw,84px);height:clamp(56px,7vw,84px);margin:calc(clamp(56px,7vw,84px) / -2);border:0;border-radius:50%;background:rgba(17,17,17,.82);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .2s}
+.loopcover:hover .playbtn{transform:scale(1.08)}
+.loopcover .vbar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:clamp(10px,1.4vw,16px);padding:28px clamp(12px,1.6vw,20px) clamp(10px,1.2vw,14px);color:#fff;font-size:13px;font-variant-numeric:tabular-nums;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.loopcover .vtrack{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.45)}
+@media(max-width:480px){.loopcover .vbar svg:nth-of-type(2){display:none}}
+.copy{max-width:560px;margin:clamp(32px,6vw,70px) 0 0;font-size:16px;line-height:1.7}
+.pair{display:grid;grid-template-columns:minmax(0,560px) minmax(0,400px);justify-content:space-between;align-items:start;column-gap:clamp(40px,6vw,96px);margin-top:clamp(32px,6vw,70px)}
+.pair .copy{margin:0}
+.pair .tweet.lead{margin:4px 0 0;max-width:none}
+@media(max-width:767px){.pair{grid-template-columns:minmax(0,1fr)}.pair aside{margin-top:8px}}
+.copy p{margin:0 0 1.1em}
+.copy h2{font-size:clamp(22px,3vw,28px);line-height:1.2;margin:0 0 .6em}
+.imgs{display:grid;gap:10px;grid-template-columns:repeat(var(--c,2),minmax(0,1fr))}
+.imgs img,.imgs video{display:block;width:100%;height:auto}
+.imgs.square img,.imgs.square video{aspect-ratio:1;object-fit:cover}
+@media(min-width:641px){.imgs.center{grid-template-columns:repeat(2,calc((100% - (var(--c) - 1) * 10px) / var(--c)));justify-content:center}} /* a short row keeps the ad size of a full row, centered */
+.imgs.crop img{aspect-ratio:var(--ar);object-fit:cover}
+.pair.media{grid-template-columns:minmax(0,500px) minmax(0,560px);margin-top:0}
+.pair .stackimgs{display:grid;gap:clamp(14px,1.6vw,20px)}
+.pair .stackimgs img{display:block;width:100%;height:auto}
+@media(max-width:767px){.pair.media{grid-template-columns:minmax(0,1fr);row-gap:clamp(28px,6vw,40px)}}
+/* stack: one image per row, edge to edge with the homepage cards, so print copy is readable */
+.plain.bleed{padding-left:var(--gutx);padding-right:var(--gutx)}
+.plain.bleed .wide{max-width:none}
+.adstack{display:grid;gap:clamp(10px,1.2vw,16px)}
+.adstack img{display:block;width:100%;height:auto}
+.masonry{columns:3 260px;column-gap:10px}
+.masonry img{width:100%;margin-bottom:10px;break-inside:avoid}
+figure{margin:0}
+figcaption{font-size:15px;line-height:1.5;margin-top:12px;color:var(--soft);white-space:pre-line}
+.strip{margin-bottom:clamp(36px,6vw,70px)}
+@media(max-width:640px){.imgs{--c:1!important}.imgs.keep{--c:2!important}}
+
+/* tweets */
+.tweets{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tweet{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font:15px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;gap:10px;text-decoration:none}
+.tweet .who{display:flex;align-items:center;gap:10px;font-weight:700}
+.tweet .who i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#107c10;color:#fff;font-style:normal;font-size:13px}
+.tweet .who small{display:block;font-weight:400;color:#536471}
+.tweet .tag{color:#1d9bf0}
+.tweet time{color:#536471;font-size:13px;margin-top:auto}
+.tweet:hover{border-color:#bbb}
+.tweet.lead{max-width:560px;margin-top:28px}
+
+/* soundcloud card */
+.audio{display:flex;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);padding:14px;margin-top:24px;text-decoration:none;max-width:560px}
+.pair .audio{margin-top:4px;max-width:none}
+.sc{display:block;width:100%;border:0;margin-top:4px}
+.audio img{width:110px;height:110px;object-fit:cover;flex:none}
+.audio b{display:block;font-size:18px}
+.audio span{color:#ff5500;font-weight:700;font-size:15px}
+
+/* pager */
+.pager{display:flex;justify-content:space-between;gap:20px;padding:clamp(30px,5vw,60px) var(--gut) clamp(40px,6vw,80px);background:var(--panel)}
+.pager a{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:700;font-size:clamp(20px,2.6vw,28px);line-height:1.1}
+.pager a:hover{text-decoration:underline}
+.pager .next{margin-left:auto;text-align:right}
+.pager svg{width:14px;height:28px;flex:none}
+
+/* ---------- about ---------- */
+.about-hero{padding:15px var(--gutx) 0}
+.about-hero img{width:100%;aspect-ratio:16/9.6;object-fit:cover;object-position:50% 40%;border-radius:calc(var(--r) * 1.4)} /* same corners as the project cards */
+/* sizes and spacing measured from the Squarespace About page (1440 desktop, 393 iPhone) */
+.about{--abody:clamp(17px,calc(16.75px + .07vw),17.75px);display:grid;grid-template-columns:minmax(0,672fr) minmax(0,615fr);column-gap:clamp(32px,4.65vw,72px);row-gap:10px;padding:clamp(56px,calc(41.4px + 3.73vw),100px) var(--gutx) clamp(60px,9vw,120px);font-size:var(--abody);line-height:1.7}
+.about .label{font-size:var(--abody);line-height:1.7;margin:0 0 32px}
+.about ul{list-style:none;margin:0;padding:0;font-weight:700;font-size:clamp(26px,calc(23.57px + .674vw),34px);line-height:1.248}
+.about .bio p{margin:0 0 16px;text-wrap:pretty}
+.about .bio p.avail{margin:28px 0 21px} /* a little more space above than between bio paragraphs (16px) */
+.about .bio p strong{display:inline-block;text-wrap:balance} /* bold lead-ins split evenly, so no word is left alone */
+.contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:0 0 20px}
+.contact b{display:block}
+.contact a{text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 20px;border:1px solid #000;border-radius:99px;background:#000;color:#fff;text-decoration:none;font-size:15px;font-weight:500;line-height:1.2} /* pill, same shape as the cards' View project buttons */
+.btn:hover{background:#333;border-color:#333}
+@media(max-width:767px){.about{grid-template-columns:minmax(0,1fr);row-gap:32px}} /* stacked: same space below the skills list as between "Areas of Expertise" and the list */
+
+footer{padding:24px var(--gut) 36px;font-size:14px;color:var(--soft);text-align:center}
+@media(prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important}
+  .enter,.hero > *,.hero .down{animation:none!important}
+  .tcard{opacity:1;transform:none;transition:none}
+  header{transition:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#" aria-label="Mike Haftel, Human Copywriter — home">Mike Haftel<span>Human Copywriter</span></a>
+  <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><i></i><i></i></button>
+  <nav id="site-nav">
+    <a href="#" id="nav-work">Portfolio</a>
+    <a href="#about" id="nav-about">About</a>
+    <a class="li" href="https://www.linkedin.com/in/haftelm/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.3 7.6H.5V24h4.8V7.6zM2.9 0A2.8 2.8 0 1 0 2.9 5.6 2.8 2.8 0 0 0 2.9 0zM24 14.6c0-4.4-.9-7.4-6-7.4-2.4 0-4 1.3-4.7 2.6h-.1V7.6H8.6V24h4.8v-8.1c0-2.1.4-4.2 3-4.2 2.6 0 2.7 2.4 2.7 4.3V24H24v-9.4z"/></svg></a>
+  </nav>
+</header>
+<main id="app"><p style="padding:40px var(--gut)">Loading portfolio…</p></main>
+<footer>© Mike Haftel</footer>
+
+<script>
+{
+/* ======================================================
+   CONTENT — edit here.
+   font: one of the FONTS below. meta: the "Agency · Client" line on the home card
+   (taken from credits when left out).
+   ====================================================== */
+const SEGOE = `"Segoe UI",Selawik,"Helvetica Neue",Arial,sans-serif`;
+const FONTS = {
+  aw2:  {bf:`Anton,Impact,sans-serif`, bw:400, bt:"uppercase", bls:".01em", bscale:1.12, blh:1.05,
+         name:"Anton", tip:"Closest free match to Compacta Bold, the Alan Wake 2 title face."},
+  r6:   {bf:`"Saira Condensed","Arial Narrow",sans-serif`, bw:700, bt:"uppercase", bls:".02em", bscale:1.08, blh:1.05,
+         name:"Saira Condensed", tip:"Closest free match to Scout Condensed Bold, the basis of the Rainbow Six Siege wordmark."},
+  xbox: {bf:SEGOE, bw:700, bls:"-.01em", bscale:1,
+         name:"Segoe UI / Selawik", tip:"Segoe is Microsoft’s brand typeface. Selawik is Microsoft’s free, open-source stand-in, used where Segoe UI isn’t installed."},
+  cf:   {bf:`Inter,sans-serif`, bw:800, bls:"-.025em", bscale:1,
+         name:"Inter", tip:"Inter is Cloudflare’s official brand typeface (cloudflare.com/brand/typography)."},
+  uber: {bf:`Manrope,sans-serif`, bw:700, bls:"-.02em", bscale:1,
+         name:"Manrope", tip:"Closest free match to Uber Move, which is exclusive to Uber."},
+  ms:   {bf:SEGOE, bw:300, bls:"-.015em", bscale:1.08,
+         name:"Segoe UI Light / Selawik Light", tip:"Segoe UI Light is Microsoft’s brand face. Selawik Light is its free, open-source stand-in."},
+  bert: {bf:`"Playfair Display",Georgia,serif`, bw:800, bls:"0", bscale:1,
+         name:"Playfair Display", tip:"Closest free match to Bertolli’s custom wordmark, which resembles URW Antiqua ExtraNarrow."},
+  more: {bf:`"Instrument Serif",Georgia,serif`, bw:400, bls:"-.01em", bscale:1.3, bqi:"italic",
+         name:"Instrument Serif", tip:"Mixed print clients with no single brand font. Instrument Serif, with the quote in italic."},
+};
+const fontVars = f => [["--bf", f.bf], ["--bw", f.bw], ["--bt", f.bt || "none"], ["--bls", f.bls || "0"],
+  ["--bscale", f.bscale || 1], ["--bqi", f.bqi || "normal"], ...(f.blh ? [["--blh", f.blh]] : [])]
+  .map(([k, v]) => `${k}:${String(v).replace(/"/g, "'")}`).join(";");
+const RESUME = "Haftel_Resume.pdf";
+const chev = '<svg viewBox="0 0 14 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2l10 12L2 26"/></svg>';
+const chevL = '<svg viewBox="0 0 14 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2L2 14l10 12"/></svg>';
+
+const OWN_DOMAIN = /(^|\.)mikehaftel\.com$/.test(location.hostname); // artifacts block other sites' players, so SoundCloud and Vimeo embeds only switch on there
+const tw = (to, text, date, id) => ({to, text, date, id});
+const X = "https://x.com/XBOX/status/";
+const TWEETS = [
+  tw("@xboxse","Loves you back. #feeltrueemojipower #greenheart","Nov 7, 2017","927905567678648322"),
+  tw("@BRJ52004","Once a gamer, always a gamer. #feeltrueemojipower","Nov 7, 2017","927733802495029249"),
+  tw("@Xbox_Addictt","Say howdy to True 4K gaming. #feeltrueemojipower #cowboyhatface","Nov 7, 2017","927737578631127041"),
+  tw("@ReflectiveRaZR","Power naps only. #feeltrueemojipower #sleeping","Nov 7, 2017","927691053322461185"),
+  tw("@DanRI197","Perfect pie. #feeltrueemojipower #pizza","Nov 7, 2017","927759299702677504"),
+  tw("@nAT1v3_Gaming","Snack mode #feeltrueemojipower #mushroom","Nov 7, 2017","927901309621202944"),
+  tw("@CatamyKX","What is this—a game for ants!?!? #feeltrueemojipower #loudlycryingface","Nov 7, 2017","927718979996737536"),
+  tw("@DJ_crafter06","True 4K resolution. So hot right now. #feeltrueemojipower #smilingimp","Nov 7, 2017","927700823898980352"),
+  tw("@QJBeat","They say you swallow 8 controllers a year in your sleep. #feeltrueemojipower #spider","Nov 7, 2017","927893971988353024"),
+  tw("@xrammada","Wakey wakey, games and bakey. #feeltrueemojipower #bacon","Nov 7, 2017","927861217733079040"),
+  tw("@kink_khrypt1c","Time to upgrade. #feeltrueemojipower #videogamecontroller","Nov 7, 2017","927690949366558720"),
+  tw("@AustenTucker2","Came in like a... #feeltrueemojipower #tonguestuckout","Nov 7, 2017","927957956133621760"),
+  tw("@CatamyKX","Cue dream sequence. #feeltrueemojipower #hearteyes","Nov 7, 2017","927718092079357952"),
+  tw("@TheMasterHunt","When you've found a keeper. #feeltrueemojipower #ring","Nov 7, 2017","927718098576297986"),
+  tw("@illdave04","It’s probably a sign… #feeltrueemojipower #windblowing","Nov 11, 2017","929209135421382657"),
+];
+const range = (p, n, ext="webp") => Array.from({length:n}, (_, i) => `img/${p}-${String(i+1).padStart(2,"0")}.${ext}`);
+const MO = range("mo", 11).map(s => s.replace(/mo-(07|11)\.webp$/, "mo-$1-v2.jpg")); // print ads; 07 and 11 trimmed to match their rows
+const GIFS = range("xb", 24, "mp4").map(s => s === "img/xb-19.mp4" ? "img/xb-19.webp" : s); // the reply GIFs, as small looping videos (a fraction of the GIF size)
+
+const PROJECTS = [
+ { slug:"alan-wake-2", title:"Alan Wake 2", meta:"AKQA · Launch trailer", font:FONTS.aw2, card:"img/card-alan-wake-2.jpg", posSm:"52% 50%", logo:"img/logo-alan-wake-2.png", logoH:0.9626, heroLogo:true,
+   label:"Alan Wake 2", headline:"“Monsters Wear Many Faces”",
+   sub:"We got gamers drooling for this long awaited sequel by positioning it as Remedy’s first survival horror. The game is so psychologically terrifying, the feeling of dread lingers long after you drop the controller…",
+   body:[ {mp4:"alan-wake-2", poster:"video/alan-wake-2/poster-v2.jpg"},
+     {credits:[["Agency","AKQA"],["Role","Copy Director"],["Client","Remedy Entertainment"],["Press","Clio Awards::Gold | Golden Joystick Awards::Nominee, Best Video Game Trailer of the Year | Ads of the World::Feature"]]} ] },
+ { slug:"rainbow-six-siege", title:"Rainbow Six: Siege", font:FONTS.r6, card:"img/card-rainbow-six-siege-v2.jpg", logo:"img/logo-rainbow-six-siege.png", logoBase:424/573, logoBaseSm:0.9, heroLogo:505/440, meta:"Ubisoft · Launch trailer",
+   label:"Rainbow Six: Siege", headline:"“WHEN IDRIS ELBA COMMANDS YOU TO ‘SIEGE THE DAY,’ IT’S THE MOST INTIMIDATING USE OF PUNS <em>EVER</em>.”", cite:"– Comicbook.com",
+   body:[ {mp4:"rainbow-six-siege", poster:"video/rainbow-six-siege/poster-v3.jpg", title:"“Siege the Day” Launch Trailer"},
+     {vgrid:"The Laws of Siege", dir:"video/rainbow-six-siege/", items:[
+       ["laws-01-pinpoint-destruction", "01 · Pinpoint Destruction"], ["laws-02-intimate-arenas", "02 · Intimate Arenas"],
+       ["laws-03-attack-vs-defend", "03 · Attack vs. Defend"], ["laws-04-unique-operators", "04 · Unique Operators"]]},
+     {credits:[["Client","Ubisoft (in-house)"],["Role","Copywriter | Creative Strategy"],["Agency Partner","Omelet"],["Press","Fast Company | Comicbook.com | Ads of the World"]]} ] },
+ { slug:"xbox-one-x", title:"Xbox One X", meta:"215 McCann · Social media", font:FONTS.xbox, card:"img/card-xbox-one-x.jpg", logo:"img/logo-xbox-one-x.png", logoH:0.7002, heroLogo:500/440,
+   label:"Xbox One X", headline:"#FeelTrueEmojiPower",
+   sub:"The world’s most powerful gaming console needs the world’s most powerful emoji.",
+   body:[ {mp4:"xbox-one-x", loop:"img/xb-06.mp4"},
+     {aside: tw("", "World, meet the #XboxOneX 👋 Tweet @Xbox + #FeelTrueEmojiPower + any mood emoji to unlock a surprise 😎", "Nov 6, 2017", "927680748966088705"), html:`<p><strong>The Challenge</strong><br>Xbox One X was launching as the world’s most powerful game console, backed by a massive “Feel True Power” campaign. But we needed a social component to tap into the anticipation gamers feel while waiting for a new console to drop. So we turned the launch into a game by leveraging their desire to play, even on social.</p>
+<p><strong>The Idea</strong><br>Turn emoji into a game using real-time response.</p>
+<p>Fans tweeted any emoji to @Xbox with #FeelTrueEmojiPower. Every tweet was a move, and every reply the reward: a custom Xbox GIF that played off their emoji, from a donut-shaped controller to Thor wielding a mighty controller hammer.</p>
+<p>Gamers got to <em>play</em> with the launch rather than being <em>told</em> about it. In the first few days, fans sent over 23,000 Tweets to Xbox, generated more than 60M global impressions, and helped One X become Xbox’s fastest-selling console of all time.</p>
+<p><strong>The Work</strong><br>Built with Twitter’s strategists and engineers, a “Mood Engine” matched every emoji available at the time to its own reply, more than a thousand pieces in all. I worked directly with Twitter on how it would function, concepted the visual response and wrote the reply copy for each emoji, then pitched every batch to Xbox for approval before handoff to design.</p>`},
+     {credits:[["Agency","215 McCann"],["Role","Copywriter"],["Client","Microsoft Xbox"],["Production Partner","Transistor"],["Press","Clio Awards::Silver | Webby Awards::Honoree | Ads of the World::Feature"]]},
+     {down:"more"} ],
+   after:[ {tweets:TWEETS, id:"more"}, {imgs:GIFS, cols:4, square:true, keep:true} ] },
+ { slug:"cloudflare", title:"Cloudflare", font:FONTS.cf, card:"img/card-cloudflare-v2.jpg", logo:"img/logo-cloudflare-wordmark-v2.png", logoH:0.4310, heroLogo:485/440, meta:"Cloudflare · Integrated",
+   label:"Cloudflare", headline:"“Join the Movement”",
+   sub:"Cloudflare’s first ever brand campaign to join the movement for a #BetterInternet.",
+   bleed:true, pre:[ {imgs:range("cf",2), ratio:"5/3"} ],
+   body:[ {media:["img/cf-03.webp","img/cf-04.webp"], html:`<p><strong>The Challenge</strong><br>In 2019, Cloudflare was making over 10% of internet properties faster, safer, and more reliable. But almost no one knew it. Brand recognition was low, and even people who knew the name didn’t know Cloudflare’s full product line.</p>
+<p><strong>The Idea</strong><br>Protest posters.</p>
+<p>For its debut brand campaign, Cloudflare borrowed the look of 1960s grassroots political signs: raw, urgent, and a little irreverent. They look made fast, furiously, and frugally by people who need their message heard, and nothing like polished corporate IT ads.</p>
+<p>Instead of politely listing specs and features, we shouted the benefits customers demand:</p>
+<p>“Down with DDoS!”<br>“Fight Global Hacking!”<br>“Impeach latency!”</p>
+<p>Each line is a call to action, inviting the world to join Cloudflare’s mission of democratizing the Internet. The campaign elevated Cloudflare’s brand awareness and loudly introduced the company to the world.</p>
+<p><strong>The Work</strong><br>Wildpostings, subway takeovers, bus wraps, and billboards across San Francisco and New York, supported by landing pages, social assets, display ads, HTML5 animated banners, and takeovers of Forbes.com and NYT.com.</p>`},
+     {credits:[["Client","Cloudflare (in-house)"],["Role","Copywriter"]]} ],
+   after:[ {imgs:["img/cf-05.webp","img/cf-06.webp"]}, {imgs:["img/cf-07.webp"],cols:1},
+     {imgs:["img/cf-08.webp","img/cf-09.webp"], ratio:"1500/862"}, {imgs:["img/cf-10.webp"],cols:1, max:980}, {imgs:["img/cf-11.webp"],cols:1} ] },
+ { slug:"uber-eats", title:"Uber Eats", font:FONTS.uber, card:"img/card-uber-eats.jpg", logo:"img/logo-uber-eats.png", logoBase:0.9792, logoH:0.7463, heroLogo:true, meta:"Uber · Digital",
+   label:"Uber Eats", headline:"“Your Dish is Our Command”",
+   sub:"The&nbsp;cravings&nbsp;are&nbsp;serious. The&nbsp;copy&nbsp;isn’t.",
+   body:[ {html:`<h2>“Hibernation”<br>Streaming Audio, :30</h2><p>Hunger is a beast in this wildlife documentary NOT narrated by David Attenborough. Luckily, beasts can be tamed.</p>`,
+       side:{audio:{title:"Hibernation (Radio :30)", art:"img/soundcloud.jpg", url:"https://soundcloud.com/mike-haftel-19040039/hibernation-radio-30", track:"2438367126"}}},
+     {credits:[["Client","Uber (in-house)"],["Team","Global Brand Team"],["Role","Copywriter"]]} ],
+   after:[ {imgs:range("ue",12), cols:3, keep:true} ] },
+ { slug:"microsoft-cloud", title:"Microsoft Cloud", meta:"Y&R · Integrated", font:FONTS.ms, card:"img/card-microsoft-cloud-v3.jpg", logo:"img/logo-microsoft-cloud.png", logoBase:0.9841, logoH:0.5901, heroLogo:486/440,
+   label:"Microsoft Cloud", headline:"“The Cloud that Powers People”",
+   sub:"Enterprise ads for IT decision makers usually run on jargon. This campaign runs on people.",
+   body:[ {mp4:"microsoft-cloud", poster:"video/microsoft-cloud/poster-v2.jpg", file:"trailer-v2.mp4"/* lightly sharpened */}, {credits:[["Agency","Y&amp;R"],["Role","Copywriter"],["Client","Microsoft"]]}, {down:"ads"} ],
+   after:[ {stack:range("ms",5).map(s => s.replace(/ms-(01|02|04|05)\.webp$/, "ms-$1-v2.jpg"))/* sharper source files; 03 has none */, id:"ads"} ] },
+ { slug:"bertolli", title:"Bertolli", meta:"DDB · Broadcast", font:FONTS.bert, card:"img/card-bertolli.jpg", logo:"img/logo-bertolli-v2.png", logoBase:0.9490, logoH:0.8357, heroLogo:479/440,
+   label:"<em>Bertolli</em>", headline:"“Italy is Served”",
+   sub:"Frozen meals so authentic, it’s like hitting the Italian jackpot when you open the freezer door. <em>Buon appetito!</em>",
+   body:[ {video:"bertolli", vimeo:"72830114", poster:"video/bertolli/poster-v2.jpg"}, {credits:[["Agency","DDB"],["Role","Copywriter"],["Client","Bertolli"],["Press","ADWEEK"]]} ] },
+ { slug:"more", title:"Looking for more?", font:FONTS.more, card:"img/card-more.jpg", posSm:"55% 50%", meta:"Various clients · Print", cover:"img/cover-more.webp",
+   label:"Print Ads", headline:"When magazines used to be a thing…",
+   after:[
+     {imgs:MO.slice(0,3), cols:3, cap:"Scented cologne ads for bug spray.\nAtlanta ADDY Awards: Best in Show, Gold"},
+     {imgs:MO.slice(3,6), cols:3, cap:"“Higher Standards” means upgrades are already included. The D Show: Shortlist"},
+     {imgs:MO.slice(6,9), cols:3, cap:"“Come Rain, Shine, or Plague”"},
+     {imgs:MO.slice(9,11), cols:3, center:true} ] },
+];
+
+const ABOUT = {
+  skills:["Launch Campaigns","Branding","Taglines","Social Media","Concepting","Trailer & Video Scripts","Creative Strategy","OOH","Time Travel Paradoxes"],
+};
+
+/* ======================================================
+   RENDERING
+   ====================================================== */
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tagify = t => esc(t).replace(/(^|\s)([#@]\w+)/g, '$1<span class="tag">$2</span>');
+
+const tweetCard = (t, lead) => `<a class="tweet${lead ? " lead" : ""}" href="${X}${t.id}" target="_blank" rel="noopener">
+  <span class="who"><i>XBOX</i><span>XBOX <small>@XBOX</small></span></span>
+  <span>${t.to ? `<span class="tag">${esc(t.to)}</span> ` : ""}${tagify(t.text)}</span>
+  <time>${esc(t.date)} · View on X</time></a>`;
+
+const imgs = (list, b) => `<figure class="${b.cap ? "strip" : ""}"><div class="imgs${b.square ? " square" : ""}${b.keep ? " keep" : ""}${b.ratio ? " crop" : ""}${b.center ? " center" : ""}" style="--c:${b.cols || Math.min(list.length, 2)}${b.ratio ? `;--ar:${b.ratio}` : ""}${b.max ? `;max-width:${b.max}px;margin:0 auto` : ""}">${
+  list.map(s => s.endsWith(".mp4") ? `<video src="${s}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>` : `<img src="${s}" alt="" loading="lazy" decoding="async">`).join("")}</div>${b.cap ? `<figcaption>${esc(b.cap)}</figcaption>` : ""}</figure>`;
+
+const block = b => {
+  if (b.mp4) return `${b.title ? `<h2 class="vtitle">${b.title}</h2>` : ""}<div class="player"><video controls playsinline preload="metadata" poster="${b.poster || `video/${b.mp4}/poster.jpg`}" src="video/${b.mp4}/${b.file || "trailer.mp4"}" aria-label="Campaign video"></video>${b.loop ? `<div class="loopcover"><video class="fg" src="${b.loop}" autoplay muted loop playsinline aria-hidden="true"></video><button class="playbtn" type="button" aria-label="Play video"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button><div class="vbar" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span class="vtime">0:00</span><span class="vtrack"></span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4zm11.5 2.5a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM13 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" fill="currentColor"/></svg><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 14H3v7h7v-2H5v-5zm-2-4h2V5h5V3H3v7zm16 9h-5v2h7v-7h-2v5zM14 3v2h5v5h2V3h-7z" fill="currentColor"/></svg></div></div>` : ""}</div>`; // single web MP4 (placement copy until Vimeo)
+  if (b.vimeo && OWN_DOMAIN) return `<div class="player"><div class="vcover" data-vimeo="${b.vimeo}"><img src="${b.poster}" alt=""><button class="playbtn" type="button" aria-label="Play video"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button></div></div>`; // our key frame first; the Vimeo player loads on click
+  if (b.video) return `<div class="player"><video controls playsinline preload="none" poster="${b.poster || `video/${b.video}/poster.jpg`}" data-hls="video/${b.video}/index.txt" aria-label="Campaign video"></video></div>`;
+  if (b.html && b.media) return `<div class="pair media"><div class="stackimgs">${b.media.map(s => `<img src="${s}" alt="" loading="lazy" decoding="async">`).join("")}</div><div class="copy">${b.html}</div></div>`; // images left, copy right
+  if (b.html && b.side) return `<div class="pair"><div class="copy">${b.html}</div><aside>${block(b.side)}</aside></div>`; // copy with any block beside it
+  if (b.html && b.aside) return `<div class="pair"><div class="copy">${b.html}</div><aside>${tweetCard(b.aside, true)}</aside></div>`; // copy with a visual beside it
+  if (b.html) return `<div class="copy">${b.html}</div>`;
+  if (b.credits) return `<dl class="credits" style="--cols:${b.credits.map(([k]) => k === "Press" ? "minmax(0,1.6fr)" : "minmax(0,1fr)").join(" ")}">${
+    b.credits.map(([k, v]) => `<div${k === "Press" ? ' class="wide-col"' : ""}><dt>${k}</dt><dd>${v.split(/\s*\|\s*/).map(x => { const [n, d] = x.split("::"); return `<span>${n}${d ? `<small>${d}</small>` : ""}</span>`; }).join("")}</dd></div>`).join("")}</dl>`;
+  if (b.leadTweet) return tweetCard(b.leadTweet, true);
+  if (b.tweets) return `<div class="tweets">${b.tweets.map(t => tweetCard(t)).join("")}</div>`;
+  if (b.imgs) return imgs(b.imgs, b);
+  if (b.vgrid) return `<section class="vgrid"><h2>${b.vgrid}</h2><div class="vgrid-items">${b.items.map(([f, cap]) =>
+    `<figure><div class="player"><video controls playsinline preload="none" poster="${b.dir}${f}.jpg" src="${b.dir}${f}.mp4" aria-label="${esc(cap)}"></video></div><figcaption>${cap}</figcaption></figure>`).join("")}</div></section>`; // a series of videos, two across
+  if (b.down) return `<a class="down inline" href="#${b.down}" data-down="${b.down}" aria-label="Scroll to see more">${arrowDown}</a>`; // mid-page arrow: more work below
+  if (b.stack) return `<div class="adstack">${b.stack.map(s => `<img src="${s}" alt="" loading="lazy" decoding="async">`).join("")}</div>`;
+  if (b.masonry) return `<div class="masonry">${b.masonry.map(s => `<img src="${s}" alt="" loading="lazy">`).join("")}</div>`;
+  if (b.audio?.track && OWN_DOMAIN) return `<iframe class="sc" title="${esc(b.audio.title)} on SoundCloud" height="166" scrolling="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/${b.audio.track}&color=%23ff5500&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"></iframe>`; // the real player once the site is on its own domain
+  if (b.audio) return `<a class="audio" href="${b.audio.url}" target="_blank" rel="noopener"><img src="${b.audio.art}" alt=""><span><b>${esc(b.audio.title)}</b><span>▶ Listen on SoundCloud</span></span></a>`;
+  return "";
+};
+
+const cover = p => p.card || p.cover || `img/cover-${p.slug}.webp`;
+const credit = (p, k) => (p.body || []).find(b => b.credits)?.credits.find(([n]) => n === k)?.[1].replace(/\s*\(embedded\)/, "");
+const meta = p => p.meta || [credit(p, "Agency"), credit(p, "Client")].filter(Boolean).join(" · ");
+const arrowDown = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v11M3 8.5 8 13.5 13 8.5"/></svg>';
+
+const home = () => `<section class="stack" aria-label="Portfolio">${PROJECTS.map(p => `
+    <a class="tcard" href="#${p.slug}" style="${fontVars(p.font)}">
+      <img src="${cover(p)}" alt="" loading="lazy"${p.posSm ? ` style="--pos-sm:${p.posSm}"` : ""}>
+      ${p.logo
+        ? `<h3 class="tlogo" style="--lo:${(1 - (p.logoBase || 1)).toFixed(4)};${p.logoBaseSm ? `--lo-sm:${(1 - p.logoBaseSm).toFixed(4)};` : ""}--lgh:${p.logoH || 1.45}"><img src="${p.logo}" alt="${esc(p.title)}"></h3>`
+        : `<h3 class="bt">${esc(p.title)}</h3>`}
+      <p class="meta">${esc(meta(p))}</p>
+      <span class="pill" aria-hidden="true">View project →</span>
+    </a>`).join("")}</section>`;
+
+const project = p => {
+  const i = PROJECTS.indexOf(p), prev = PROJECTS[i - 1], next = PROJECTS[i + 1];
+  const parts = [p.heroLogo ? `<p class="hlogo"><img style="--hls:${+p.heroLogo}" src="${p.logo}" alt="${esc(p.title)}"></p>` : `<p class="tag">${p.label}</p>`, `<h1 class="quote">${p.headline}</h1>`,
+    p.cite && `<cite class="cite">${p.cite}</cite>`, p.sub && `<p class="lede${p.heroLogo ? " site" : ""}">${p.sub}</p>`].filter(Boolean);
+  return `<article>
+    <div class="hero bt" style="${fontVars(p.font)}">
+      ${parts.map((h, k) => h.replace(/^<(\w+)/, `<$1 style="--i:${k}"`)).join("\n      ")}
+      <a class="down" href="#work" data-down aria-label="Scroll to the work">${arrowDown}</a>
+    </div>
+    ${p.pre ? `<div class="plain${p.bleed ? " bleed" : ""}" id="work"><div class="wide">${p.pre.map(block).join("")}</div></div>` : ""}
+    ${p.body ? `<div class="band" ${p.pre ? "" : 'id="work"'}><div class="wrap">${p.body.map(block).join("")}</div></div>` : ""}
+    ${(p.after || []).map((b, k) => `<div class="${b.tweets ? "band" : b.stack || p.bleed ? "plain bleed" : "plain"}" ${!p.body && !k ? 'id="work"' : b.id ? `id="${b.id}"` : ""} style="${b.tweets ? "" : "padding-top:clamp(24px,4vw,40px)"}"><div class="wide">${block(b)}</div></div>`).join("")}
+    <nav class="pager" aria-label="More projects">
+      ${prev ? `<a class="prev" href="#${prev.slug}">${chevL}<span>${esc(prev.slug === "more" ? "More" : prev.title)}</span></a>` : ""}
+      ${next ? `<a class="next" href="#${next.slug}"><span>${esc(next.slug === "more" ? "More" : next.title)}</span>${chev}</a>` : ""}
+    </nav>
+  </article>`;
+};
+
+const about = () => `
+  <div class="about-hero"><img src="img/about.webp" alt="Mike Haftel rock climbing on a tall canyon wall"></div>
+  <section class="about">
+    <div>
+      <p class="label">Areas of Expertise</p>
+      <ul>${ABOUT.skills.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
+    </div>
+    <div class="bio">
+      <p><strong>San Francisco copywriter with 15 years of agency and in-house&nbsp;experience</strong><br>
+      I’ve worked across gaming, automotive, entertainment, CPG, e-commerce, and enterprise tech. And I’ve earned Clios, Webbys, ADDYs, and a Golden Joystick nomination along the way, with features in <em>Fast Company</em> and <em>Adweek</em>. Whether I’m crafting an integrated campaign or distilling a brand down to a single tagline, I care about smart, strategic concepts that demand attention.</p>
+      <p>I even know my way around AI. Because after watching <em>Terminator</em>, I traveled back in time to make sure past me knew “AI workflows” before “AI workflows” meant everybody had to know “AI workflows.” That said, I’m just as sharp without them, and I follow each client’s guidelines on their use. The ideas and final words are always… human.</p>
+      <p>When I’m not writing you’ll find me climbing cliffs, chasing backcountry pow, or apexing corners on a racetrack.</p>
+      <p class="avail"><strong>Available for freelance or full-time</strong><br>Got a project or ongoing need for strong concepts and tight copy? Let’s talk.</p>
+      <div class="contact">
+        <div><b>Email</b><a href="mailto:haftelm@gmail.com">haftelm@gmail.com</a></div>
+        <div><b>Phone</b><a href="tel:+18605592692">(860) 559-2692</a></div>
+      </div>
+      <a class="btn" href="${RESUME}" target="_blank" rel="noopener">Download Resume</a>
+    </div>
+  </section>`;
+
+/* ---------- video (HLS) ---------- */
+let hlsLib;
+const loadHls = () => hlsLib ||= new Promise((res, rej) => {
+  const s = document.createElement("script");
+  s.src = "https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.20/hls.min.js";
+  s.onload = () => res(window.Hls); s.onerror = rej; document.head.appendChild(s);
+});
+const setupVideos = () => document.querySelectorAll("video[data-hls]").forEach(v => {
+  const src = v.dataset.hls;
+  const mse = window.MediaSource || window.ManagedMediaSource;
+  if (!mse && v.canPlayType("application/vnd.apple.mpegurl")) { v.src = src; return; } // iPhone Safari
+  let started = false;
+  const start = () => {
+    if (started) return; started = true;
+    v.removeEventListener("play", start);
+    loadHls().then(Hls => {
+      if (!Hls.isSupported()) { v.src = src; return; }
+      const h = new Hls();
+      h.on(Hls.Events.MEDIA_ATTACHED, () => h.loadSource(src));
+      h.once(Hls.Events.FRAG_BUFFERED, () => v.play().catch(() => {}));
+      h.attachMedia(v);
+    });
+  };
+  v.addEventListener("play", start);
+});
+
+/* ---------- router ---------- */
+const TITLES = {"":"Mike Haftel | Copywriter", about:"About — Mike Haftel"};
+const route = () => {
+  const slug = location.hash.slice(1);
+  const p = PROJECTS.find(x => x.slug === slug);
+  if (slug === "work") return;
+  app.innerHTML = p ? project(p) : slug === "about" ? about() : home();
+  document.title = p ? `${p.title} — Mike Haftel` : TITLES[slug === "about" ? "about" : ""];
+  document.querySelectorAll(".loopcover").forEach(c => { const mv = c.parentNode.querySelector("video:not(.fg)"), t = c.querySelector(".vtime"), fmt = x => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, "0")}`, setT = () => { if (mv.duration) t.textContent = `0:00 / ${fmt(mv.duration)}`; }; setT(); mv.addEventListener("loadedmetadata", setT); }); // the cover's control bar shows the real length
+  document.querySelectorAll(".vcover").forEach(c => c.addEventListener("click", () => { c.outerHTML = `<iframe src="https://player.vimeo.com/video/${c.dataset.vimeo}?autoplay=1&title=0&byline=0&portrait=0&dnt=1" title="Campaign video on Vimeo" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`; })); // Vimeo key frame: click to load and play
+  document.querySelectorAll(".loopcover").forEach(c => c.addEventListener("click", () => { const v = c.parentNode.querySelector("video:not(.fg)"); c.remove(); v.play(); })); // animated cover: click to start the trailer
+  document.getElementById("nav-work").toggleAttribute("aria-current", slug !== "about"); // project pages keep Portfolio underlined
+  document.getElementById("nav-about").toggleAttribute("aria-current", slug === "about");
+  document.querySelectorAll("nav a[aria-current]").forEach(a => a.setAttribute("aria-current", "page"));
+  window.scrollTo(0, 0);
+  header.classList.remove("hide"); setMenu(false);
+  if (!still.matches) { app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); }
+  setupVideos();
+  reveal();
+};
+
+/* stacked cards: rise into place once each is 10% inside the bottom of the viewport */
+const still = matchMedia("(prefers-reduced-motion:reduce)");
+let seen;
+/* optical alignment: measure the built-in space before each title's first letter (and the subhead's)
+   and shift the title so both start on the same edge. Stored in em, so it holds at every screen size. */
+const ctx = document.createElement("canvas").getContext("2d");
+const sideSpace = (el, px) => {
+  const cs = getComputedStyle(el), t = el.textContent.trim();
+  const ch = (cs.textTransform === "uppercase" ? t.toUpperCase() : t)[0] || "";
+  ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${px}px ${cs.fontFamily}`;
+  return -ctx.measureText(ch).actualBoundingBoxLeft / px;       // in em
+};
+const alignTitles = () => document.querySelectorAll(".tcard").forEach(c => {
+  const h = c.querySelector("h3"), m = c.querySelector(".meta"), cs = getComputedStyle(h);
+  if (h.classList.contains("tlogo")) {      // logo files are trimmed to the artwork, so only the subhead's side space applies
+    h.style.setProperty("--ink", `${(sideSpace(m, 100) * parseFloat(getComputedStyle(m).fontSize)).toFixed(2)}px`);
+    return;
+  }
+  document.fonts.load(`${cs.fontWeight} 100px ${cs.fontFamily}`, h.textContent).then(() => {
+    const mPx = parseFloat(getComputedStyle(m).fontSize);
+    h.style.setProperty("--ink", `calc(${(-sideSpace(h, 100)).toFixed(4)}em + ${(sideSpace(m, 100) * mPx).toFixed(2)}px)`);
+  });
+});
+
+const reveal = () => {
+  alignTitles();
+  seen?.disconnect();
+  const els = document.querySelectorAll(".tcard:not(.in)");
+  if (still.matches || !("IntersectionObserver" in window)) return els.forEach(c => c.classList.add("in"));
+  seen = new IntersectionObserver(es => es.forEach(x => {
+    if (x.isIntersecting) { x.target.classList.add("in"); seen.unobserve(x.target); }
+  }), {rootMargin:"0px 0px -10% 0px"});
+  els.forEach(c => seen.observe(c));
+};
+
+/* header: hide on scroll down, return on scroll up; white backing once off the top */
+const header = document.querySelector("header");
+const menuBtn = header.querySelector(".menu");
+function setMenu(open) { if (open) header.classList.remove("hide"); header.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", open); document.documentElement.classList.toggle("menu-open", open); }
+menuBtn.addEventListener("click", () => setMenu(!header.classList.contains("open")));
+header.querySelector("nav").addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+document.addEventListener("click", e => { if (!header.contains(e.target)) setMenu(false); });
+addEventListener("keydown", e => { if (e.key === "Escape" && header.classList.contains("open")) { setMenu(false); menuBtn.focus(); } });
+let lastY = scrollY;
+addEventListener("scroll", () => {
+  if (header.classList.contains("open")) return;
+  const y = scrollY;
+  header.classList.toggle("solid", y > 8);
+  if (Math.abs(y - lastY) < 6) return;
+  header.classList.toggle("hide", y > lastY && y > 120);
+  if (header.classList.contains("hide")) setMenu(false);
+  lastY = y;
+}, {passive:true});
+app.addEventListener("click", e => {
+  const d = e.target.closest("[data-down]");
+  if (d) { e.preventDefault(); document.getElementById(d.dataset.down || "work")?.scrollIntoView({behavior:"smooth"}); }
+});
+addEventListener("hashchange", route);
+route();
+}
+</script>
+</body>
+</html>
