@@ -538,6 +538,7 @@ const route = () => {
 /* stacked cards: rise into place once each is 10% inside the bottom of the viewport */
 const still = matchMedia("(prefers-reduced-motion:reduce)");
 let seen;
+const phone = matchMedia("(max-width:767px)");
 /* optical alignment: measure the built-in space before each title's first letter (and the subhead's)
    and shift the title so both start on the same edge. Stored in em, so it holds at every screen size. */
 const ctx = document.createElement("canvas").getContext("2d");
@@ -567,7 +568,7 @@ addEventListener("scroll", showWaiting, {passive:true}); // backup for the obser
 const reveal = () => {
   alignTitles();
   seen?.disconnect();
-  if (still.matches || !("IntersectionObserver" in window)) return;
+  if (still.matches || phone.matches || !("IntersectionObserver" in window)) return; // phones: every card is simply there, no fade-in on scroll
   document.querySelectorAll(".tcard").forEach(c => { if (c.getBoundingClientRect().top > innerHeight) c.classList.add("wait"); });
   seen = new IntersectionObserver(es => es.forEach(x => {
     if (x.isIntersecting) { x.target.classList.remove("wait"); seen.unobserve(x.target); }
