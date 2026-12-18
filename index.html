@@ -58,7 +58,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #000;outline-offset:3px}
   header.open .menu i:last-child{top:21.5px;transform:rotate(-45deg) scaleX(.8)}
   header.open{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
   /* open: a full-screen frosted page with the links centered, as on the Squarespace site; logo and close button stay on top */
-  nav{position:fixed;inset:0;z-index:-1;height:100vh;height:100dvh;flex-direction:column;justify-content:center;align-items:center;gap:22px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:34px;font-weight:400;letter-spacing:-.005em;visibility:hidden;opacity:0;transition:opacity .25s var(--ease),visibility 0s .25s}
+  nav{position:fixed;inset:0;z-index:-1;flex-direction:column;justify-content:center;align-items:center;gap:22px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:34px;font-weight:400;letter-spacing:-.005em;visibility:hidden;opacity:0;transition:opacity .25s var(--ease),visibility 0s .25s}
   header.open nav{visibility:visible;opacity:1;transition:opacity .25s var(--ease)}
   nav a,nav a[aria-current=page],nav a:hover{line-height:1.2;border-bottom-color:transparent}
   nav .li{width:auto;height:auto;place-items:center;margin-top:12px}
@@ -564,7 +564,7 @@ const showWaiting = () => document.querySelectorAll(".tcard.wait").forEach(c => 
   const r = c.getBoundingClientRect(); /* on screen, or already scrolled past */
   if (r.top < innerHeight * .9) { c.classList.remove("wait"); seen?.unobserve(c); }
 });
-addEventListener("scroll", showWaiting, {passive:true}); // backup for the observer
+addEventListener("scroll", () => { if (!phone.matches) showWaiting(); }, {passive:true}); // backup for the observer
 const reveal = () => {
   alignTitles();
   /* phones (Safari especially) download offscreen photos but wait to decode them until they scroll into view, so a
@@ -581,6 +581,7 @@ const reveal = () => {
 
 /* header: hide on scroll down, return on scroll up; white backing once off the top */
 const header = document.querySelector("header");
+const phoneLayout = matchMedia("(max-width:767px)"); // the static white phone header (touch iPads keep the sliding one)
 const menuBtn = header.querySelector(".menu");
 function setMenu(open) { if (open) header.classList.remove("hide"); header.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", open); document.documentElement.classList.toggle("menu-open", open); }
 menuBtn.addEventListener("click", () => setMenu(!header.classList.contains("open")));
@@ -589,7 +590,7 @@ document.addEventListener("click", e => { if (!header.contains(e.target)) setMen
 addEventListener("keydown", e => { if (e.key === "Escape" && header.classList.contains("open")) { setMenu(false); menuBtn.focus(); } });
 let lastY = scrollY;
 addEventListener("scroll", () => {
-  if (header.classList.contains("open")) return;
+  if (phoneLayout.matches || header.classList.contains("open")) return; // the phone header never moves, so skip the work while Safari scrolls
   const y = scrollY;
   header.classList.toggle("solid", y > 8);
   if (Math.abs(y - lastY) < 6) return;
