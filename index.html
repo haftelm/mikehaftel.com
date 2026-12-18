@@ -440,7 +440,7 @@ const arrowDown = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" st
 
 const home = () => `<section class="stack" aria-label="Portfolio">${PROJECTS.map(p => `
     <a class="tcard" href="#${p.slug}" style="${fontVars(p.font)}">
-      <img src="${cover(p)}" alt="" loading="lazy"${p.posSm ? ` style="--pos-sm:${p.posSm}"` : ""}>
+      <img src="${cover(p)}" alt="" decoding="async"${p.posSm ? ` style="--pos-sm:${p.posSm}"` : ""}>
       ${p.logo
         ? `<h3 class="tlogo" style="--lo:${(1 - (p.logoBase || 1)).toFixed(4)};${p.logoBaseSm ? `--lo-sm:${(1 - p.logoBaseSm).toFixed(4)};` : ""}--lgh:${p.logoH || 1.45}"><img src="${p.logo}" alt="${esc(p.title)}"></h3>`
         : `<h3 class="bt">${esc(p.title)}</h3>`}
@@ -538,7 +538,7 @@ const route = () => {
 /* stacked cards: rise into place once each is 10% inside the bottom of the viewport */
 const still = matchMedia("(prefers-reduced-motion:reduce)");
 let seen;
-const phone = matchMedia("(max-width:767px)");
+const phone = matchMedia("(max-width:767px), (hover:none), (pointer:coarse)"); // phones and other touch screens, at any width
 /* optical alignment: measure the built-in space before each title's first letter (and the subhead's)
    and shift the title so both start on the same edge. Stored in em, so it holds at every screen size. */
 const ctx = document.createElement("canvas").getContext("2d");
@@ -568,7 +568,7 @@ addEventListener("scroll", showWaiting, {passive:true}); // backup for the obser
 const reveal = () => {
   alignTitles();
   seen?.disconnect();
-  if (still.matches || phone.matches || !("IntersectionObserver" in window)) return; // phones: every card is simply there, no fade-in on scroll
+  if (still.matches || phone.matches || !("IntersectionObserver" in window)) return; // phones: every card is simply there, no fade-in on scroll (card photos load with the page, not lazily, for the same reason)
   document.querySelectorAll(".tcard").forEach(c => { if (c.getBoundingClientRect().top > innerHeight) c.classList.add("wait"); });
   seen = new IntersectionObserver(es => es.forEach(x => {
     if (x.isIntersecting) { x.target.classList.remove("wait"); seen.unobserve(x.target); }
