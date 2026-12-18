@@ -566,6 +566,14 @@ const reveal = () => {
     if (x.isIntersecting) { x.target.classList.add("in"); seen.unobserve(x.target); }
   }), {rootMargin:"0px 0px -10% 0px"});
   els.forEach(c => seen.observe(c));
+  /* the observer only reports after something on the page moves; inside an app's web view (like the artifact in
+     Claude's phone app) the page can be shown without that happening, so cards already on screen would stay
+     hidden until the first scroll. Check directly a few times as the page settles. */
+  const showVisible = () => document.querySelectorAll(".tcard:not(.in)").forEach(c => {
+    const r = c.getBoundingClientRect();
+    if (r.top < innerHeight && r.bottom > 0) { c.classList.add("in"); seen?.unobserve(c); }
+  });
+  requestAnimationFrame(showVisible); setTimeout(showVisible, 400); setTimeout(showVisible, 1200);
 };
 
 /* header: hide on scroll down, return on scroll up; white backing once off the top */
