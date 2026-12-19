@@ -125,7 +125,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #000;outline-offset:3px}
 /* the arrow sits midway between the copy and the bottom of the screen. Auto margins split the free space: 2 parts above the copy, 2 below with the arrow between them; the top padding keeps the copy where the old 96px/120px padding put it. */
 .hero::before{content:"";flex:none;height:0;margin:auto 0}
 .hero .down{position:static;flex:none;margin:auto;width:48px;height:48px;border:1px solid currentColor;border-radius:50%;
-  display:grid;place-items:center;text-decoration:none;animation:bounce 2s infinite}
+  display:grid;place-items:center;text-decoration:none}
 .hero .down svg{width:16px;height:16px}
 .vgrid{margin-top:clamp(48px,6vw,80px)}
 .vtitle,.vgrid h2{font-size:clamp(22px,2.4vw,28px);line-height:1.2;margin:0 0 clamp(16px,2vw,24px)}
@@ -134,7 +134,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #000;outline-offset:3px}
 .vgrid figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:var(--soft)}
 @media(max-width:640px){.vgrid-items{grid-template-columns:minmax(0,1fr)}}
 .down.inline{position:relative;margin:clamp(36px,5vw,64px) auto 0;width:48px;height:48px;border:1px solid currentColor;border-radius:50%;
-  display:grid;place-items:center;text-decoration:none;color:inherit;animation:bounce 2s infinite}
+  display:grid;place-items:center;text-decoration:none;color:inherit}
 .down.inline svg{width:16px;height:16px}
 /* a glass marble on granite: true gravity arcs (quadratic in, quadratic out), a fast 0.28s fall that reverses instantly at the 10px "floor", a 6px hop, a second crisp landing that bounces straight back up to full height, then it waits about 1s */
 @keyframes bounce{
