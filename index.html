@@ -421,7 +421,7 @@ const block = b => {
   if (b.tweets) return `<div class="tweets">${b.tweets.map(t => tweetCard(t)).join("")}</div>`;
   if (b.imgs) return imgs(b.imgs, b);
   if (b.vgrid) return `<section class="vgrid"><h2>${b.vgrid}</h2><div class="vgrid-items">${b.items.map(([f, cap]) =>
-    `<figure><div class="player"><video controls playsinline preload="none" poster="${b.dir}${f}.jpg" src="${b.dir}${f}.mp4" aria-label="${esc(cap)}"></video></div><figcaption>${cap}</figcaption></figure>`).join("")}</div></section>`; // a series of videos, two across
+    `<figure><div class="player"><video controls playsinline preload="none" poster="${b.dir}${f}.jpg" src="${b.dir}${f}.mp4" aria-label="${esc(cap)}"></video></div></figure>`).join("")}</div></section>`; // a series of videos, two across
   if (b.down) return `<a class="down inline" href="#${b.down}" data-down="${b.down}" aria-label="Scroll to see more">${arrowDown}</a>`; // mid-page arrow: more work below
   if (b.stack) return `<div class="adstack">${b.stack.map(s => `<img src="${s}" alt="" loading="lazy" decoding="async">`).join("")}</div>`;
   if (b.masonry) return `<div class="masonry">${b.masonry.map(s => `<img src="${s}" alt="" loading="lazy">`).join("")}</div>`;
