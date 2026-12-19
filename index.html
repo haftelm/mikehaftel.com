@@ -203,9 +203,12 @@ figcaption{font-size:15px;line-height:1.5;margin-top:12px;color:var(--soft);whit
 @media(max-width:640px){.imgs{--c:1!important}.imgs.keep{--c:2!important}}
 
 /* tweets */
-.tweets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start} /* three across, like the old Squarespace page */
-@media(max-width:1000px){.tweets{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.tweets{grid-template-columns:minmax(0,1fr)}}
+.tweets{columns:3;column-gap:12px} /* staggered columns: X posts come in different heights, so each sits right under the one above, no gaps */
+.tweets.mason{columns:auto;position:relative}.tweets.mason > *{position:absolute;margin:0} /* script places each post in the shortest column */
+.tweets > *{break-inside:avoid;margin:0 0 12px}
+.tweets > .tweet{display:flex}
+@media(max-width:1000px){.tweets{columns:2}}
+@media(max-width:600px){.tweets{columns:1}}
 .xpost{min-width:0}.xpost.loading{position:fixed;left:-10000px;top:0} /* X only draws a post that has a size, so it loads off-screen at the card's width */.xpost .twitter-tweet{margin:0!important}.xpost iframe{max-width:100%!important} /* the real X post, once it loads, replaces the card */
 .tweet{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font:15px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;gap:10px;text-decoration:none}
 .tweet .who{display:flex;align-items:center;gap:10px;font-weight:700}
@@ -308,21 +311,21 @@ const OWN_DOMAIN = /(^|\.)mikehaftel\.com$/.test(location.hostname); // artifact
 const tw = (to, text, date, id) => ({to, text, date, id});
 const X = "https://x.com/XBOX/status/";
 const TWEETS = [
-  tw("@xboxse","Loves you back. #feeltrueemojipower #greenheart","Nov 7, 2017","927905567678648322"),
-  tw("@AustenTucker2","Came in like a... #feeltrueemojipower #tonguestuckout","Nov 7, 2017","927957956133621760"),
+  tw("@illdave04","It’s probably a sign… #feeltrueemojipower #windblowing","Nov 11, 2017","929209135421382657"),
   tw("@BRJ52004","Once a gamer, always a gamer. #feeltrueemojipower","Nov 7, 2017","927733802495029249"),
+  tw("@ReflectiveRaZR","Power naps only. #feeltrueemojipower #sleeping","Nov 7, 2017","927691053322461185"),
+  tw("@DanRI197","Perfect pie. #feeltrueemojipower #pizza","Nov 7, 2017","927759299702677504"),
+  tw("@Xbox_Addictt","Say howdy to True 4K gaming. #feeltrueemojipower #cowboyhatface","Nov 7, 2017","927737578631127041"),
+  tw("@DJ_crafter06","True 4K resolution. So hot right now. #feeltrueemojipower #smilingimp","Nov 7, 2017","927700823898980352"),
   tw("@CatamyKX","What is this—a game for ants!?!? #feeltrueemojipower #loudlycryingface","Nov 7, 2017","927718979996737536"),
   tw("@kink_khrypt1c","Time to upgrade. #feeltrueemojipower #videogamecontroller","Nov 7, 2017","927690949366558720"),
-  tw("@Xbox_Addictt","Say howdy to True 4K gaming. #feeltrueemojipower #cowboyhatface","Nov 7, 2017","927737578631127041"),
-  tw("@nAT1v3_Gaming","Snack mode #feeltrueemojipower #mushroom","Nov 7, 2017","927901309621202944"),
-  tw("@DJ_crafter06","True 4K resolution. So hot right now. #feeltrueemojipower #smilingimp","Nov 7, 2017","927700823898980352"),
-  tw("@CatamyKX","Cue dream sequence. #feeltrueemojipower #hearteyes","Nov 7, 2017","927718092079357952"),
-  tw("@ReflectiveRaZR","Power naps only. #feeltrueemojipower #sleeping","Nov 7, 2017","927691053322461185"),
-  tw("@QJBeat","They say you swallow 8 controllers a year in your sleep. #feeltrueemojipower #spider","Nov 7, 2017","927893971988353024"),
-  tw("@TheMasterHunt","When you've found a keeper. #feeltrueemojipower #ring","Nov 7, 2017","927718098576297986"),
-  tw("@DanRI197","Perfect pie. #feeltrueemojipower #pizza","Nov 7, 2017","927759299702677504"),
   tw("@xrammada","Wakey wakey, games and bakey. #feeltrueemojipower #bacon","Nov 7, 2017","927861217733079040"),
-  tw("@illdave04","It’s probably a sign… #feeltrueemojipower #windblowing","Nov 11, 2017","929209135421382657")
+  tw("@xboxse","Loves you back. #feeltrueemojipower #greenheart","Nov 7, 2017","927905567678648322"),
+  tw("@nAT1v3_Gaming","Snack mode #feeltrueemojipower #mushroom","Nov 7, 2017","927901309621202944"),
+  tw("@TheMasterHunt","When you've found a keeper. #feeltrueemojipower #ring","Nov 7, 2017","927718098576297986"),
+  tw("@QJBeat","They say you swallow 8 controllers a year in your sleep. #feeltrueemojipower #spider","Nov 7, 2017","927893971988353024"),
+  tw("@AustenTucker2","Came in like a... #feeltrueemojipower #tonguestuckout","Nov 7, 2017","927957956133621760"),
+  tw("@CatamyKX","Cue dream sequence. #feeltrueemojipower #hearteyes","Nov 7, 2017","927718092079357952")
 ];
 const range = (p, n, ext="webp") => Array.from({length:n}, (_, i) => `img/${p}-${String(i+1).padStart(2,"0")}.${ext}`);
 const MO = range("mo", 11).map(s => s.replace(/mo-(07|11)\.webp$/, "mo-$1-v2.jpg")); // print ads; 07 and 11 trimmed to match their rows
@@ -519,6 +522,22 @@ const setupVideos = () => document.querySelectorAll("video[data-hls]").forEach(v
 const TITLES = {"":"Mike Haftel | Copywriter", about:"About — Mike Haftel"};
 // real X posts: artifacts can't load X, so there (and if X fails) the drawn cards stay
 let xScript;
+// staggered layout: each post goes into whichever column is shortest so far, so the columns end level
+const masonry = g => {
+  const items = [...g.children].filter(e => !e.classList.contains("loading")), gap = 12;
+  const n = innerWidth > 1000 ? 3 : innerWidth > 600 ? 2 : 1, w = (g.clientWidth - gap * (n - 1)) / n, cols = Array(n).fill(0);
+  items.forEach(e => { e.style.width = w + "px"; });
+  items.forEach(e => { const k = cols.indexOf(Math.min(...cols)); e.style.left = k * (w + gap) + "px"; e.style.top = cols[k] + "px"; cols[k] += e.offsetHeight + gap; });
+  g.style.height = Math.max(0, Math.max(...cols) - gap) + "px";
+};
+const setupMasonry = () => app.querySelectorAll(".tweets").forEach(g => {
+  let queued = false;
+  const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; masonry(g); }); } };
+  const ro = new ResizeObserver(later);
+  const watch = () => [g, ...g.children].forEach(e => ro.observe(e));
+  new MutationObserver(() => { watch(); later(); }).observe(g, {childList: true}); // a real X post swapped in for its card
+  g.classList.add("mason"); watch(); masonry(g);
+});
 const embedPosts = () => {
   const cards = [...app.querySelectorAll(".tweet[data-id]")];
   if (!cards.length) return;
@@ -545,6 +564,7 @@ const route = () => {
   header.classList.remove("hide"); setMenu(false);
   if (!still.matches) { app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); }
   setupVideos();
+  setupMasonry();
   if (OWN_DOMAIN) embedPosts();
   reveal();
 };
