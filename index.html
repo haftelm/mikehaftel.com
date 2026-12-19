@@ -598,7 +598,13 @@ addEventListener("scroll", () => {
 }, {passive:true});
 app.addEventListener("click", e => {
   const d = e.target.closest("[data-down]");
-  if (d) { e.preventDefault(); document.getElementById(d.dataset.down || "work")?.scrollIntoView({behavior:"smooth"}); }
+  if (!d) return;
+  e.preventDefault();
+  const target = document.getElementById(d.dataset.down || "work"), player = !d.dataset.down && target?.querySelector(".player");
+  if (!player) return target?.scrollIntoView({behavior:"smooth"});
+  // hero arrow: land with the video player centred in the window (below the header on phones, where it stays put)
+  const top = phoneLayout.matches ? header.offsetHeight : 0, room = innerHeight - top, r = player.getBoundingClientRect();
+  scrollTo({top: scrollY + r.top - top - Math.max(0, (room - r.height) / 2), behavior: "smooth"});
 });
 addEventListener("hashchange", route);
 route();
