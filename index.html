@@ -154,16 +154,12 @@ a:focus-visible,button:focus-visible{outline:2px solid #000;outline-offset:3px}
 .band + .band{padding-top:0}
 .plain{padding:0 var(--gut) clamp(24px,4vw,40px)}
 .wrap{max-width:max(640px,min(1240px,calc((100svh - 160px) * 16 / 9)));margin:0 auto} /* player as wide as the page allows while it still fits on screen */
-/* credits: labeled columns under a hairline; Press items stack one per line */
-.credits{display:grid;grid-template-columns:var(--cols);column-gap:clamp(24px,3vw,48px);row-gap:28px;
-  margin:clamp(36px,5vw,56px) 0 0;padding-top:clamp(26px,3.2vw,38px);border-top:1px solid var(--line)}
-.credits > div{min-width:0}
-.credits dt{font-size:13px;line-height:1.3;letter-spacing:.06em;text-transform:uppercase;color:#8a8a8a;margin:0 0 8px}
-.credits dd{margin:0;font-size:17px;line-height:1.45}
-.credits dd > span{display:block;text-wrap:balance}
-.credits dd > span + span{margin-top:12px}
-.credits dd small{display:block;font-size:15px;line-height:1.4;color:#8a8a8a;margin-top:2px;text-wrap:balance} /* grey detail under an award or outlet */
-@media(max-width:767px){.credits{grid-template-columns:repeat(2,minmax(0,1fr))}.credits .wide-col{grid-column:1/-1}}
+/* credits: a caption under the video; black category names, grey text, thin black bars, Press on its own line */
+.credits{margin:20px 0 0;font-size:16px;line-height:1.85;color:var(--soft);text-wrap:pretty}
+.credits b{font-weight:400}
+.credits i{font-style:normal;font-weight:600;color:#000;margin-right:.35em}
+.credits .bar{display:inline-block;width:1px;height:.95em;background:#000;margin:0 .28em 0 .54em;vertical-align:-.12em} /* wider on the left to make up for the word space after it */
+@media(max-width:767px){.credits{display:grid;row-gap:3px}.credits .bar,.credits br{display:none}} /* phones: one category per line, no bars */
 .wide{max-width:1240px;margin:0 auto}
 .player{position:relative;aspect-ratio:16/9;background:#000}
 .player video,.player iframe{width:100%;height:100%;border:0;display:block}
@@ -419,8 +415,8 @@ const block = b => {
   if (b.html && b.side) return `<div class="pair"><div class="copy">${b.html}</div><aside>${block(b.side)}</aside></div>`; // copy with any block beside it
   if (b.html && b.aside) return `<div class="pair"><div class="copy">${b.html}</div><aside>${tweetCard(b.aside, true)}</aside></div>`; // copy with a visual beside it
   if (b.html) return `<div class="copy">${b.html}</div>`;
-  if (b.credits) return `<dl class="credits" style="--cols:${b.credits.map(([k]) => k === "Press" ? "minmax(0,1.6fr)" : "minmax(0,1fr)").join(" ")}">${
-    b.credits.map(([k, v]) => `<div${k === "Press" ? ' class="wide-col"' : ""}><dt>${k}</dt><dd>${v.split(/\s*\|\s*/).map(x => { const [n, d] = x.split("::"); return `<span>${n}${d ? `<small>${d}</small>` : ""}</span>`; }).join("")}</dd></div>`).join("")}</dl>`;
+  if (b.credits) return `<p class="credits">${b.credits.map(([k, v]) => [k, `<b><i>${k}</i>${v.split(/\s*\|\s*/).map(x => { const [n, d] = x.split("::"); return n + (d ? ` (${d})` : ""); }).join(k === "Press" ? " · " : ", ")}</b>`])
+  .map(([k, h], n) => (n ? (k === "Press" ? "<br>" : '<span class="bar" aria-hidden="true"></span> ') : "") + h).join("")}</p>`; // no space before a bar, so a line never ends on one
   if (b.leadTweet) return tweetCard(b.leadTweet, true);
   if (b.tweets) return `<div class="tweets">${b.tweets.map(t => tweetCard(t)).join("")}</div>`;
   if (b.imgs) return imgs(b.imgs, b);
@@ -449,6 +445,7 @@ const home = () => `<section class="stack" aria-label="Portfolio">${PROJECTS.map
       <span class="pill" aria-hidden="true">View project →</span>
     </a>`).join("")}</section>`;
 
+const creditsAfterVideo = body => { const b = [...body], v = b.findIndex(x => x.mp4 || x.video || x.vimeo), c = b.findIndex(x => x.credits); if (v >= 0 && c > v + 1) b.splice(v + 1, 0, ...b.splice(c, 1)); return b; }; // the credits caption sits right under the main video
 const project = p => {
   const i = PROJECTS.indexOf(p), prev = PROJECTS[i - 1], next = PROJECTS[i + 1];
   const parts = [p.heroLogo ? `<p class="hlogo"><img style="--hls:${+p.heroLogo}" src="${p.logo}" alt="${esc(p.title)}"></p>` : `<p class="tag">${p.label}</p>`, `<h1 class="quote">${p.headline}</h1>`,
@@ -459,7 +456,7 @@ const project = p => {
       <a class="down" href="#work" data-down aria-label="Scroll to the work">${arrowDown}</a>
     </div>
     ${p.pre ? `<div class="plain${p.bleed ? " bleed" : ""}" id="work"><div class="wide">${p.pre.map(block).join("")}</div></div>` : ""}
-    ${p.body ? `<div class="band" ${p.pre ? "" : 'id="work"'}><div class="wrap">${p.body.map(block).join("")}</div></div>` : ""}
+    ${p.body ? `<div class="band" ${p.pre ? "" : 'id="work"'}><div class="wrap">${creditsAfterVideo(p.body).map(block).join("")}</div></div>` : ""}
     ${(p.after || []).map((b, k) => `<div class="${b.tweets ? "band" : b.stack || p.bleed ? "plain bleed" : "plain"}" ${!p.body && !k ? 'id="work"' : b.id ? `id="${b.id}"` : ""} style="${b.tweets ? "" : "padding-top:clamp(24px,4vw,40px)"}"><div class="wide">${block(b)}</div></div>`).join("")}
     <nav class="pager" aria-label="More projects">
       ${prev ? `<a class="prev" href="#${prev.slug}">${chevL}<span>${esc(prev.slug === "more" ? "More" : prev.title)}</span></a>` : ""}
