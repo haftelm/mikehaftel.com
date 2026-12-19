@@ -605,7 +605,10 @@ app.addEventListener("click", e => {
   // hero arrow: centre the video player in the window (below the header on phones, where it stays put); on pages
   // without one, the first block of work lands about a fifth of the way down, or centred if that leaves less room
   const player = target.querySelector(".player"), el = player || target.firstElementChild, top = phoneLayout.matches ? header.offsetHeight : 0, room = innerHeight - top, r = el.getBoundingClientRect();
-  scrollTo({top: scrollY + r.top - top - Math.max(24, Math.min((room - r.height) / 2, player ? Infinity : room / 5)), behavior: "smooth"});
+  const past = scrollY + d.getBoundingClientRect().bottom - top + 16; // always scroll the arrow itself out of view (under the phone header)
+  const short = past - (document.documentElement.scrollHeight - innerHeight); // a short page can't scroll that far: give it the room
+  if (short > 0) app.querySelector("article").style.paddingBottom = Math.ceil(short) + "px";
+  scrollTo({top: Math.max(past, scrollY + r.top - top - Math.max(24, Math.min((room - r.height) / 2, player ? Infinity : room / 5))), behavior: "smooth"});
 });
 addEventListener("hashchange", route);
 route();
