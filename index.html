@@ -227,7 +227,8 @@ figcaption{font-size:15px;line-height:1.5;margin-top:12px;color:var(--soft);whit
 /* pager */
 .pager{display:flex;justify-content:space-between;gap:20px;padding:clamp(30px,5vw,60px) var(--gut) clamp(40px,6vw,80px);background:var(--panel)}
 .pager a{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:700;font-size:clamp(20px,2.6vw,28px);line-height:1.1}
-.pager a:hover{text-decoration:underline}
+.pager a,.pager a:hover{border-bottom:0} /* the header nav link line would double the underline */
+.pager a:hover span{text-decoration:underline}
 .pager .next{margin-left:auto;text-align:right}
 .pager svg{width:14px;height:28px;flex:none}
 
