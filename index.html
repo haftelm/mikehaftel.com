@@ -600,11 +600,12 @@ app.addEventListener("click", e => {
   const d = e.target.closest("[data-down]");
   if (!d) return;
   e.preventDefault();
-  const target = document.getElementById(d.dataset.down || "work"), player = !d.dataset.down && target?.querySelector(".player");
-  if (!player) return target?.scrollIntoView({behavior:"smooth"});
-  // hero arrow: land with the video player centred in the window (below the header on phones, where it stays put)
-  const top = phoneLayout.matches ? header.offsetHeight : 0, room = innerHeight - top, r = player.getBoundingClientRect();
-  scrollTo({top: scrollY + r.top - top - Math.max(0, (room - r.height) / 2), behavior: "smooth"});
+  const target = document.getElementById(d.dataset.down || "work");
+  if (d.dataset.down || !target) return target?.scrollIntoView({behavior:"smooth"});
+  // hero arrow: centre the video player in the window (below the header on phones, where it stays put); on pages
+  // without one, the first block of work lands about a fifth of the way down, or centred if that leaves less room
+  const player = target.querySelector(".player"), el = player || target.firstElementChild, top = phoneLayout.matches ? header.offsetHeight : 0, room = innerHeight - top, r = el.getBoundingClientRect();
+  scrollTo({top: scrollY + r.top - top - Math.max(24, Math.min((room - r.height) / 2, player ? Infinity : room / 5)), behavior: "smooth"});
 });
 addEventListener("hashchange", route);
 route();
