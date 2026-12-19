@@ -58,11 +58,11 @@ a:focus-visible,button:focus-visible{outline:2px solid #000;outline-offset:3px}
   header.open .menu i:last-child{top:21.5px;transform:rotate(-45deg) scaleX(.8)}
   header.open{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
   /* open: a full-screen frosted page with the links centered, as on the Squarespace site; logo and close button stay on top */
-  nav{position:fixed;inset:0;z-index:-1;flex-direction:column;justify-content:center;align-items:center;gap:22px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:34px;font-weight:400;letter-spacing:-.005em;visibility:hidden;opacity:0;transition:opacity .25s var(--ease),visibility 0s .25s}
+  header nav{position:fixed;inset:0;z-index:-1;flex-direction:column;justify-content:center;align-items:center;gap:22px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:34px;font-weight:400;letter-spacing:-.005em;visibility:hidden;opacity:0;transition:opacity .25s var(--ease),visibility 0s .25s}
   header.open nav{visibility:visible;opacity:1;transition:opacity .25s var(--ease)}
-  nav a,nav a[aria-current=page],nav a:hover{line-height:1.2;border-bottom-color:transparent}
-  nav .li{width:auto;height:auto;place-items:center;margin-top:12px}
-  nav .li svg{width:22px;height:22px}
+  header nav a,header nav a[aria-current=page],header nav a:hover{line-height:1.2;border-bottom-color:transparent}
+  header nav .li{width:auto;height:auto;place-items:center;margin-top:12px}
+  header nav .li svg{width:22px;height:22px}
 }
 
 
