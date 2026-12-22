@@ -40,7 +40,7 @@ nav a[aria-current=page]{border-bottom-color:currentColor}
 nav a:hover{border-bottom-color:currentColor}
 nav .li{border:0;display:grid;place-items:center end;width:28px;height:28px}
 nav .li svg{width:15px;height:15px}
-nav a{font-weight:550} /* nav links a touch heavier than body text, desktop and phone menu */
+nav a{font-weight:550;border-bottom-width:1.5px} /* nav links a touch heavier than body text, desktop and phone menu; the underline matches the letters' stroke */
 @media(min-width:768px){nav .li{margin-left:-13px}nav .li svg{transform:translateY(-.72px)}} /* the icon sits at the right of its 28px tap box: pull the box in so the visible gap before it matches the 22px between the links; lift the icon so it is centred on the links' capital letters (it is a little taller than them, so it overhangs equally above and below) */
 .menu{display:none}
 html.menu-open{overflow:hidden} /* the page stays put behind the open menu */
