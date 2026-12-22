@@ -8,7 +8,7 @@
 <meta name="description" content="Mike Haftel is a San Francisco copywriter with 15 years of agency and in-house experience across gaming, automotive, entertainment, CPG, e-commerce and enterprise tech.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,700;0,800;1,400;1,700&family=Anton&family=Saira+Condensed:wght@700&family=Manrope:wght@700&family=Playfair+Display:ital,wght@0,800;1,800&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400..800;1,400..700&family=Anton&family=Saira+Condensed:wght@700&family=Manrope:wght@700&family=Playfair+Display:ital,wght@0,800;1,800&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/selawik@5.2.1/300.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/selawik@5.2.1/700.css">
 <style>
@@ -40,6 +40,8 @@ nav a[aria-current=page]{border-bottom-color:currentColor}
 nav a:hover{border-bottom-color:currentColor}
 nav .li{border:0;display:grid;place-items:center end;width:28px;height:28px}
 nav .li svg{width:15px;height:15px}
+nav a{font-weight:550} /* nav links a touch heavier than body text, desktop and phone menu */
+@media(min-width:768px){nav .li{margin-left:-13px}nav .li svg{transform:translateY(-.72px)}} /* the icon sits at the right of its 28px tap box: pull the box in so the visible gap before it matches the 22px between the links; lift the icon so it is centred on the links' capital letters (it is a little taller than them, so it overhangs equally above and below) */
 .menu{display:none}
 html.menu-open{overflow:hidden} /* the page stays put behind the open menu */
 a:focus-visible,button:focus-visible{outline:2px solid #000;outline-offset:3px}
