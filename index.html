@@ -105,6 +105,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #000;outline-offset:3px}
   background:linear-gradient(to top,rgba(0,0,0,.3),rgba(0,0,0,.173) 35%,rgba(0,0,0,.053) 70%,transparent)}
 .tcard:hover img,.tcard:focus-visible img{transform:scale(1.03)}
 .tcard:hover .pill,.tcard:focus-visible .pill{background:#fff;color:#000}
+.tcard .pill .pchev{width:.5em;height:.8em;margin-left:.45em;vertical-align:-.1em;overflow:visible}
 .tcard:focus-visible{outline:3px solid #000;outline-offset:4px}
 @media(max-width:640px){.tcard .pill{display:none}.tcard > img{object-position:var(--pos-sm,50% 50%)}} /* posSm in the data: where the tall phone crop sits in a wide card image (x% y%) */ /* phones: no "View project" pill, the whole card is the link */
 @media(max-width:640px){.tcard{aspect-ratio:4/5}.tcard h3.tlogo img{margin-bottom:calc(var(--ts) * -1 * var(--lgh,1.45) * var(--lo-sm,var(--lo,0)))}} /* --lo-sm: on phones a logo whose tail would cut through the small subhead sits higher (Rainbow Six's divider line) */ /* wide 16:8 phone cards without the pill are saved in snapshots/index-mobile-cards-wide-nobutton.html */
@@ -307,6 +308,7 @@ const fontVars = f => [["--bf", f.bf], ["--bw", f.bw], ["--bt", f.bt || "none"],
   .map(([k, v]) => `${k}:${String(v).replace(/"/g, "'")}`).join(";");
 const RESUME = "Haftel_Resume.pdf";
 const chev = '<svg viewBox="0 0 14 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2l10 12L2 26"/></svg>';
+const chevPill = '<svg class="pchev" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2l6 6-6 6"/></svg>'; // the "View project" pill's chevron, as heavy as its text
 const chevL = '<svg viewBox="0 0 14 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2L2 14l10 12"/></svg>';
 
 const OWN_DOMAIN = /(^|\.)mikehaftel\.com$/.test(location.hostname); // artifacts block other sites' players, so SoundCloud and Vimeo embeds only switch on there
@@ -450,7 +452,7 @@ const home = () => `<section class="stack" aria-label="Portfolio">${PROJECTS.map
         ? `<h3 class="tlogo" style="--lo:${(1 - (p.logoBase || 1)).toFixed(4)};${p.logoBaseSm ? `--lo-sm:${(1 - p.logoBaseSm).toFixed(4)};` : ""}--lgh:${p.logoH || 1.45}"><img src="${p.logo}" alt="${esc(p.title)}"></h3>`
         : `<h3 class="bt">${esc(p.title)}</h3>`}
       <p class="meta">${esc(meta(p))}</p>
-      <span class="pill" aria-hidden="true">View project →</span>
+      <span class="pill" aria-hidden="true">View project${chevPill}</span>
     </a>`).join("")}</section>`;
 
 const creditsAfterVideo = body => { const b = [...body], v = b.findIndex(x => x.mp4 || x.video || x.vimeo), c = b.findIndex(x => x.credits); if (v >= 0 && c > v + 1) b.splice(v + 1, 0, ...b.splice(c, 1)); return b; }; // the credits caption sits right under the main video
