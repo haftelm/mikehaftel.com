@@ -36,8 +36,8 @@ header.hide{transform:translateY(-100%)}
 .logo span::before{content:"/ "}
 nav{display:flex;align-items:center;gap:22px;font-size:17px}
 nav a{text-decoration:none;padding:0;line-height:1.54;border-bottom:1px solid transparent} /* underline sits ~.45em below the baseline, as on the Squarespace site */
-nav a[aria-current=page]{border-bottom-color:currentColor}
-nav a:hover{border-bottom-color:currentColor}
+nav a:not(.li):hover{color:var(--muted)} /* hover: the link turns the grey of "Human Copywriter", no underline */
+nav a[aria-current=page],nav a[aria-current=page]:hover{color:inherit;border-bottom-color:currentColor} /* the page you are on stays black and underlined */
 nav .li{border:0;display:grid;place-items:center end;width:28px;height:28px}
 nav .li svg{width:15px;height:15px}
 nav a{font-weight:550;border-bottom-width:1.5px} /* nav links a touch heavier than body text, desktop and phone menu; the underline matches the letters' stroke */
