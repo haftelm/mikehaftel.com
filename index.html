@@ -670,10 +670,10 @@ const BLACK='#17100d', DESKTOP=matchMedia('(min-width:1024px)');
 // ext: an extended draw, this many times longer; only the sling grows, the carabiners stay the same size.
 const DRAWS=[
   {x:null,lean:41,len:.92,turn:[.35,.75],dy:0},
-  {x:-36,lean:-19,len:1.02,turn:[.8,.4],dy:9},
-  {x:-23,lean:33,len:1.1,turn:[.3,1],dy:12},
-  {x:-38,lean:-60,len:.95,ext:1.89,turn:[.55,.7],dy:7},
-  {x:-29,lean:54,len:1.06,turn:[.9,.35],dy:10},
+  {x:-46,lean:-19,len:1.02,turn:[.8,.4],dy:9},
+  {x:-33,lean:33,len:1.1,turn:[.3,1],dy:12},
+  {x:-48,lean:-60,len:.95,ext:1.89,turn:[.55,.7],dy:7},
+  {x:-39,lean:54,len:1.06,turn:[.9,.35],dy:10},
 ];
 // Belayer silhouette, side on, facing the wall and looking up. Units: 240 = body height, feet on y 0, up is negative.
 const BELAY={device:[13,-127],guide:[41,-160],brake:[24,-101]};
@@ -699,7 +699,7 @@ function belayer(g){
   limb([-19,-184,9],[-8,-141,6.3],[20,-106,4.1]); limb([20,-106,4.6],[25,-100,4.1]); // brake hand
   limb([5,-126,2.8],[14,-128,3]);                                 // belay device
 }
-// The spare rope: points it passes through after the brake hand. x: px left of the Download Resume button (negative), y: px above the ground (negative).
+// The spare rope: points it passes through after the brake hand. x: px from a point 10px left of the Download Resume button (negative = left), y: px above the ground (negative).
 const rand=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647;
 const ring=(cx,cy,rx,ry,from,to,n=10)=>{const o=[],k=Math.max(2,Math.round(Math.abs(to-from)*n));for(let i=0;i<=k;i++){const a=(from+(to-from)*i/k)*2*Math.PI;o.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)])}return o};
 const heap=(seed,cx,cy,spread,n)=>{const r=rand(seed),o=[];let a=.5;for(let i=0;i<n;i++){const t=i/n,len=.8+r()*.45,dir=r()<.3?-1:1;o.push(...ring(cx+(r()-.5)*spread*(1.2-t*.5),cy-t*9+(r()-.5)*4,(9+r()*12)*(1.1-t*.35),(3.5+r()*4)*(1.05-t*.25),a,a+len*dir,7));a+=len*dir+(r()-.5)*.3}return o};
@@ -740,7 +740,7 @@ function draw(){
   draws.forEach((d,i)=>{add(at,mix(at,d.clip,.33,give[i]*.75*s),mix(at,d.clip,.67,give[i]*1.35*s),d.clip);at=d.clip});
 
   // the climber would stand 161 photo pixels tall (hat to waist is 66); the belayer is drawn just under that
-  const R=31*Math.max(.7,s), H=.958*161*zoom, foot={x:btn.l-31*s-R*2-46*Math.max(.8,s),y:btn.b-1}; // soles 1px above the bottom of the button, which looks level next to its round corners
+  const R=31*Math.max(.7,s), H=.958*161*zoom, foot={x:btn.l-41*s-R*2-46*Math.max(.8,s),y:btn.b-1}; // soles 1px above the bottom of the button, which looks level next to its round corners
   const on=([x,y])=>({x:foot.x+x*H/240,y:foot.y+y*H/240});
   // a shallow sag from the bottom quickdraw to the guide hand, on to the belay device, then loose from the brake hand to the spare rope
   const dev=on(BELAY.device), brake=on(BELAY.brake);
@@ -750,7 +750,7 @@ function draw(){
   add(hand,mix(hand,dev,.33),mix(hand,dev,.67),dev);
   add(dev,mix(dev,brake,.33),mix(dev,brake,.67),brake);
   // smooth curve through the listed points, starting with the drop from the hand
-  const via=PILE.map(([x,y])=>({x:btn.l+x*s,y:btn.b-2+y*s})), lift=btn.b-2.5-(W+.55)/2-Math.max(...via.map(p=>p.y)), f=via[0]; via.forEach(p=>p.y+=lift); // the pile's lowest edge sits 1.5px above the soles
+  const via=PILE.map(([x,y])=>({x:btn.l+(x-10)*s,y:btn.b-2+y*s})), lift=btn.b-2.5-(W+.55)/2-Math.max(...via.map(p=>p.y)), f=via[0]; via.forEach(p=>p.y+=lift); // the pile's lowest edge sits 1.5px above the soles
   const P=[{x:brake.x-2,y:brake.y-8},brake,...[.25,.5,.75].map(t=>{const u=1-t,cx=brake.x+(f.x-brake.x)*.43,cy=brake.y+(f.y-brake.y)*.62;return{x:u*u*brake.x+2*u*t*cx+t*t*f.x,y:u*u*brake.y+2*u*t*cy+t*t*f.y}}),...via]; P.push(P.at(-1));
   for(let i=1;i<P.length-2;i++){const [p,q,r,z]=P.slice(i-1,i+3);add(q,{x:q.x+(r.x-p.x)/6,y:q.y+(r.y-p.y)/6},{x:r.x-(z.x-q.x)/6,y:r.y-(z.y-q.y)/6},r)}
 
