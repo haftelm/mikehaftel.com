@@ -241,6 +241,7 @@ figcaption{font-size:15px;line-height:1.5;margin-top:12px;color:var(--soft);whit
 /* ---------- about ---------- */
 .about-hero{padding:15px var(--gutx) 0}
 .about-hero img{width:100%;aspect-ratio:16/9.6;object-fit:cover;object-position:50% 40%;border-radius:calc(var(--r) * 1.4)} /* same corners as the project cards */
+@media(min-width:641px){.about-hero img{aspect-ratio:16/8;object-position:50% 100%}} /* desktop: same size as the project cards, cropped from the top; phones keep the shape above */
 /* sizes and spacing measured from the Squarespace About page (1440 desktop, 393 iPhone) */
 .about{--abody:clamp(17px,calc(16.75px + .07vw),17.75px);display:grid;grid-template-columns:minmax(0,672fr) minmax(0,615fr);column-gap:clamp(32px,4.65vw,72px);row-gap:10px;padding:clamp(56px,calc(41.4px + 3.73vw),100px) var(--gutx) clamp(60px,9vw,120px);font-size:var(--abody);line-height:1.7}
 .about .label{font-size:var(--abody);line-height:1.7;margin:0 0 32px}
