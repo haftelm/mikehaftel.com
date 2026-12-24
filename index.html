@@ -242,6 +242,9 @@ figcaption{font-size:15px;line-height:1.5;margin-top:12px;color:var(--soft);whit
 .about-hero{padding:15px var(--gutx) 0}
 .about-hero img{width:100%;aspect-ratio:16/9.6;object-fit:cover;object-position:50% 40%;border-radius:calc(var(--r) * 1.4)} /* same corners as the project cards */
 @media(min-width:641px){.about-hero img{aspect-ratio:16/8;object-position:50% 100%}} /* desktop: same size as the project cards, cropped from the top; phones keep the shape above */
+#app{position:relative}
+.rope{position:absolute;pointer-events:none} /* the climbing rope that runs down from the photo, drawn by the script at the end of this file; desktop only */
+@media print{.rope{display:none}}
 /* sizes and spacing measured from the Squarespace About page (1440 desktop, 393 iPhone) */
 .about{--abody:clamp(17px,calc(16.75px + .07vw),17.75px);display:grid;grid-template-columns:minmax(0,672fr) minmax(0,615fr);column-gap:clamp(32px,4.65vw,72px);row-gap:10px;padding:clamp(56px,calc(41.4px + 3.73vw),100px) var(--gutx) clamp(60px,9vw,120px);font-size:var(--abody);line-height:1.7}
 .about .label{font-size:var(--abody);line-height:1.7;margin:0 0 32px}
@@ -653,6 +656,134 @@ app.addEventListener("click", e => {
 });
 addEventListener("hashchange", route);
 route();
+}
+</script>
+<script>
+{
+// Continues the climbing rope from the About photo down the page, on desktop only.
+// Positions are measured from the layout, so it follows any desktop window size.
+const PHOTO={w:2303,h:1285,x:1235.2,lean:.15}; // where the rope meets the bottom edge of about.webp, and its angle there
+const TONES=("2d1f142f211638271d2f1e143e2e213222152d1d1039291c4131223a2a1b4636274636272f1f1032221341312242301f322110402f1e402f1e281605241000341f12271408422f234732274b362b230e022e190e39271b2d1a0e3e2c203c291d38261a1e0b00301e103421132715043c2a193e2c1c2e1c0d2f1d0e3827161e0c00301e0e210f0031200f210f004b392a200e003927191e0b003826182917093b281e200d032a170e1f0c021f0c023d2a2224110a1502002e1a1326150e28170f2d1c142b1c13291b1234251d31251b3a2e25342b20382e2431271b2b221540372a2e271b221b10160e03291f14291f14342b20261d1234272026191222160c2a1e1434281c372b1f281c102014062115092115092517092c1e10271a0a2013033122103122103324122d1e0c2817032715022312001f0d001b09001c0b002210002614031f0d002d1b0a3626172818092a1a0d28170b29190c2414071704001906001e0b00200d011f0f021e0e011a0d00180a00190d001d1204231809271b0d281c10271b0f2b1c112c1e122e20131d0f011606002110061b0a0021100628170d29180e26130927140a301d1437241b301d1438251e2d19121b080125140e22100b1e0d071c0b0525160e14060012040020140a34261b34261b32261d362a203a2e25382c222f221b281b1432231a40312834251f2e1f193928222d1c172d1c1739282026160b2211071c0c0018080032221539291c2313062b1b0e1809001e0e002617072313041c0c00231304251707271a0a2b20101f1403302514443928221706271c0b2e23122e2312291e0b2b210e1a0f002116032b1e0b2b1d0d2b1d0d2b1c132717162c1b212b1c11201207291b1026180d2113081c10051a0e022a1f103f3425483e2d3025142f24132b2010291e0d2215071f11042f211645382a2b20141a0e020e030013070032291a2e2516292010261d0e2c23141f1607352c1d231a0b2219091d14050f06001105003c2e213325172416081a0d001a0d002d1f12493b2e5c4e402c1e1026180b2b1d0f2f2214291c0e1a0d00190b00271a0a271a0a3325152b1e0b1f12001b0b002111004839271a0a0026170530200f3e2e1d392a182415031c0d0030200f2c1d0b2d1e0e1f10001b0b002313042414052212031f10001d0d0032221537271a2619091b0e001c11001d1202181000261e0a372c19160c00150b003228150f0500150b001f1401241a071f1202211404180d001c13021e15062a24141e1707160f00090200342d1f").match(/.{6}/g); // colours read along the real rope in the photo, top to bottom
+const BLACK='#17100d', DESKTOP=matchMedia('(min-width:1024px)');
+// One entry per quickdraw. x: where the rope is clipped, in px left of the copy (at the widest column gap). lean: degrees off vertical,
+// + means the bolt is to the right of the rope. len: relative length. turn: how much the top and bottom carabiners face us (0 edge-on, 1 flat).
+// ext: an extended draw, this many times longer; only the sling grows, the carabiners stay the same size.
+const DRAWS=[
+  {x:null,lean:41,len:.92,turn:[.35,.75],dy:0},
+  {x:-36,lean:-19,len:1.02,turn:[.8,.4],dy:9},
+  {x:-23,lean:33,len:1.1,turn:[.3,1],dy:12},
+  {x:-38,lean:-60,len:.95,ext:1.89,turn:[.55,.7],dy:7},
+  {x:-29,lean:54,len:1.06,turn:[.9,.35],dy:10},
+];
+// Belayer silhouette, side on, facing the wall and looking up. Units: 240 = body height, feet on y 0, up is negative.
+const BELAY={device:[13,-127],guide:[41,-160],brake:[24,-101]};
+function belayer(g){
+  const limb=(...p)=>{for(let i=1;i<p.length;i++){const [ax,ay,ar]=p[i-1],[bx,by,br]=p[i],t=Math.atan2(by-ay,bx-ax),k=Math.acos((ar-br)/Math.hypot(bx-ax,by-ay));
+    g.beginPath();g.arc(ax,ay,ar,t+k,t-k+2*Math.PI);g.arc(bx,by,br,t-k,t+k);g.closePath();g.fill()}};
+  const shape=d=>g.fill(new Path2D(d));
+  g.fillStyle=BLACK;
+  limb([-9,-121,12.5],[-7,-66,8.8],[-26,-12,6]);                  // back leg
+  limb([-1,-121,12.5],[23,-70,8.8],[27,-12,6]);                   // front leg, knee bent
+  shape('M-33 -13L-20 -11Q-15 -7 -7 -5Q-3 -4 -3 0L-33 0Q-35 -7 -33 -13Z'); // shoes
+  shape('M20 -13L33 -12Q38 -7 46 -5Q50 -4 50 0L20 0Q18 -7 20 -13Z');
+  g.save();g.translate(-5,-120);g.rotate(-.17);g.translate(5,120); // upper body leans back
+  shape('M-15 -200Q-26 -195 -28 -174Q-29 -146 -21 -114Q-8 -108 8 -112Q11 -132 9 -150Q10 -170 5 -186Q2 -197 -5 -201Z'); // jacket
+  shape('M-20 -133Q-32 -132 -32 -119Q-31 -108 -23 -108Q-16 -110 -15 -120Z'); // chalk bag
+  shape('M-9 -207Q-22 -210 -25 -199Q-25 -188 -12 -188L1 -194Z');  // hood
+  limb([-8,-198,7],[-9,-209,6.2]);
+  g.translate(-9,-216);g.rotate(-.5);g.scale(.74,.74);             // head, tipped back to watch the climber
+  shape('M-16 0Q-17 -18 0 -19Q12 -19 14 -7L14.5 -3L18 2.5Q18 4.5 15 5L15.5 9Q15 15 9 15.5Q3 16 0 20L-13 18Q-17 9 -16 0Z');
+  shape('M-17.5 3Q-20 -23 0 -23.5Q15 -22.5 16.5 -8.5Q2 -10 -10 6Z'); // beanie
+  g.restore();
+  limb([-16,-185,8.8],[7,-150,6.2],[35,-159,4.1]); limb([35,-159,4.6],[42,-161,4]); // guide hand on the rope
+  limb([-19,-184,9],[-8,-141,6.3],[20,-106,4.1]); limb([20,-106,4.6],[25,-100,4.1]); // brake hand
+  limb([5,-126,2.8],[14,-128,3]);                                 // belay device
+}
+// The spare rope: points it passes through after the brake hand. x: px left of the Download Resume button (negative), y: px above the ground (negative).
+const rand=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647;
+const ring=(cx,cy,rx,ry,from,to,n=10)=>{const o=[],k=Math.max(2,Math.round(Math.abs(to-from)*n));for(let i=0;i<=k;i++){const a=(from+(to-from)*i/k)*2*Math.PI;o.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)])}return o};
+const heap=(seed,cx,cy,spread,n)=>{const r=rand(seed),o=[];let a=.5;for(let i=0;i<n;i++){const t=i/n,len=.8+r()*.45,dir=r()<.3?-1:1;o.push(...ring(cx+(r()-.5)*spread*(1.2-t*.5),cy-t*9+(r()-.5)*4,(9+r()*12)*(1.1-t*.35),(3.5+r()*4)*(1.05-t*.25),a,a+len*dir,7));a+=len*dir+(r()-.5)*.3}return o};
+// the rope swings down from the hand and settles into its first loop; the loose end curls away in front
+const PILE=[[-89,-9.4],[-74,-5.6],[-57,-5.6],[-47.5,-9.8],[-56,-14.6],[-76,-15.6],[-95,-12.6],[-102,-7.8],[-92,-3.4],[-77,-2.6],[-68,-6.5],...heap(4242,-74,-9,30,11).toSpliced(16,1,[-90,-7],[-102,-7.9],[-106,-10.8],[-103.5,-13.6]).slice(9,-3),
+  [-63,-14.5],[-58.5,-9.5],[-61,-4.6],[-69,-1.2],[-79,.6],[-88,2.6],[-96,2.4],[-100.5,-.4]];
+
+function draw(){
+  app.querySelector('.rope')?.remove();
+  const img=app.querySelector('.about-hero img'); if(!img||!img.clientWidth||!DESKTOP.matches)return;
+  const o=app.getBoundingClientRect(), box=e=>{const r=e.getBoundingClientRect();return{l:r.left-o.left,r:r.right-o.left,t:r.top-o.top,b:r.bottom-o.top}};
+  const firstLine=e=>{const r=document.createRange();r.selectNodeContents(e);const c=r.getClientRects()[0];return(c.top+c.bottom)/2-o.top};
+  const I=box(img), bio=box(app.querySelector('.bio')), col=box(app.querySelector('.about>div')), btn=box(app.querySelector('.btn'));
+  const blocks=[...app.querySelectorAll('.bio>p')].map(p=>firstLine(p.querySelector('strong')||p));
+  const zoom=Math.max((I.r-I.l)/PHOTO.w,(I.b-I.t)/PHOTO.h), s=Math.min(1,(bio.l-col.r)/72), size=22*Math.max(.8,s);
+  const start={x:(I.l+I.r)/2+(PHOTO.x-PHOTO.w/2)*zoom,y:I.b};
+  const W=Math.max(.95,1.5*zoom); // the rope's thickness in the photo, at the size the photo is shown
+
+  // the first quickdraw catches the rope just under the photo; the rest sit beside the copy blocks
+  const drop=(blocks[0]-start.y)*.33;
+  const draws=DRAWS.map((d,i)=>{
+    const L=size*d.len*(d.ext||1), a=d.lean*Math.PI/180;
+    const clip=i?{x:bio.l+d.x*s,y:blocks[i-1]+d.dy}:{x:start.x+PHOTO.lean*drop,y:start.y+drop};
+    return{...d,a,L,clip};
+  });
+
+  // canvas over the strip the rope uses
+  const X0=Math.floor(col.r-130),Y0=Math.floor(I.b),X1=Math.ceil(Math.max(btn.r+24,start.x+40)),Y1=Math.ceil(btn.b+24),K=2*devicePixelRatio;
+  const cv=document.createElement('canvas'); cv.className='rope'; cv.setAttribute('aria-hidden','true');
+  cv.width=Math.round((X1-X0)*K); cv.height=Math.round((Y1-Y0)*K); cv.style.cssText=`left:${X0}px;top:${Y0}px;width:${X1-X0}px;height:${Y1-Y0}px`;
+  const g=cv.getContext('2d'); g.scale(K,K); g.translate(-X0,-Y0); g.lineCap='round'; g.lineJoin='round';
+
+  // centre line, as closely spaced points
+  const pts=[], add=(a,c,d,b)=>{const n=Math.max(8,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/2));for(let i=pts.length?1:0;i<=n;i++){const t=i/n,u=1-t;pts.push({x:u*u*u*a.x+3*u*u*t*c.x+3*u*t*t*d.x+t*t*t*b.x,y:u*u*u*a.y+3*u*u*t*c.y+3*u*t*t*d.y+t*t*t*b.y})}};
+  const mix=(a,b,t,dx=0)=>({x:a.x+(b.x-a.x)*t+dx,y:a.y+(b.y-a.y)*t});
+  let at=start;
+  const give=[.6,5.5,-8,7,-5]; // px of slack: the climber is climbing, not hanging, so each span sags a little below the straight line between its clips
+  draws.forEach((d,i)=>{add(at,mix(at,d.clip,.33,give[i]*.75*s),mix(at,d.clip,.67,give[i]*1.35*s),d.clip);at=d.clip});
+
+  // the climber would stand 161 photo pixels tall (hat to waist is 66); the belayer is drawn just under that
+  const R=31*Math.max(.7,s), H=.958*161*zoom, foot={x:btn.l-31*s-R*2-46*Math.max(.8,s),y:btn.b-1}; // soles 1px above the bottom of the button, which looks level next to its round corners
+  const on=([x,y])=>({x:foot.x+x*H/240,y:foot.y+y*H/240});
+  // a shallow sag from the bottom quickdraw to the guide hand, on to the belay device, then loose from the brake hand to the spare rope
+  const dev=on(BELAY.device), brake=on(BELAY.brake);
+  const hand=on(BELAY.guide), sag=13*Math.max(.7,s), n=Math.hypot(hand.x-at.x,hand.y-at.y), nx=(hand.y-at.y)/n*sag, ny=(at.x-hand.x)/n*sag;
+  const down=(t,k)=>{const q=mix(at,hand,t);return{x:q.x+nx*k,y:q.y+ny*k}};
+  add(at,down(.33,.85),down(.68,1),hand);
+  add(hand,mix(hand,dev,.33),mix(hand,dev,.67),dev);
+  add(dev,mix(dev,brake,.33),mix(dev,brake,.67),brake);
+  // smooth curve through the listed points, starting with the drop from the hand
+  const via=PILE.map(([x,y])=>({x:btn.l+x*s,y:btn.b-2+y*s})), lift=btn.b-2.5-(W+.55)/2-Math.max(...via.map(p=>p.y)), f=via[0]; via.forEach(p=>p.y+=lift); // the pile's lowest edge sits 1.5px above the soles
+  const P=[{x:brake.x-2,y:brake.y-8},brake,...[.25,.5,.75].map(t=>{const u=1-t,cx=brake.x+(f.x-brake.x)*.43,cy=brake.y+(f.y-brake.y)*.62;return{x:u*u*brake.x+2*u*t*cx+t*t*f.x,y:u*u*brake.y+2*u*t*cy+t*t*f.y}}),...via]; P.push(P.at(-1));
+  for(let i=1;i<P.length-2;i++){const [p,q,r,z]=P.slice(i-1,i+3);add(q,{x:q.x+(r.x-p.x)/6,y:q.y+(r.y-p.y)/6},{x:r.x-(z.x-q.x)/6,y:r.y-(z.y-q.y)/6},r)}
+
+  // rope: short strokes, each in the next colour from the photo, over a faint soft edge
+  const line=new Path2D(); pts.forEach((p,i)=>i?line.lineTo(p.x,p.y):line.moveTo(p.x,p.y));
+  g.strokeStyle='rgba(74,54,40,.28)'; g.lineWidth=W+.55; g.stroke(line);
+  const STEP=.95; let k=0, left=STEP, a=pts[0];
+  const seg=(p,q)=>{const i=k%(TONES.length*2-2),n=i<TONES.length?i:TONES.length*2-2-i;g.strokeStyle='#'+TONES[n];g.lineWidth=W*(1+.09*Math.sin(k*.83)+.07*Math.sin(k*.29+1));g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke();k++};
+  for(let i=1;i<pts.length;i++){let b=pts[i],d=Math.hypot(b.x-a.x,b.y-a.y);while(d>=left){const q=mix(a,b,left/d);seg(a,q);a=q;d=Math.hypot(b.x-a.x,b.y-a.y);left=STEP}if(d>1e-6){seg(a,b);k--;left-=d;a=b}}
+
+  // quickdraws, all black like the ones in the photo
+  const biner=(y,len,turn,flip,glint)=>{const w=len*.34*(.28+.72*turn);g.beginPath();g.moveTo(-w*.55*flip,y);g.bezierCurveTo(w*.2*flip,y-len*.17,w*1.15*flip,y-len*.02,w*flip,y+len*.24);g.lineTo(w*.72*flip,y+len*.8);g.bezierCurveTo(w*.5*flip,y+len*1.08,-w*.6*flip,y+len*1.08,-w*.8*flip,y+len*.78);g.closePath();g.strokeStyle=BLACK;g.lineWidth=1.25;g.stroke();
+    if(glint){g.beginPath();g.moveTo(w*.95*flip,y+len*.3);g.lineTo(w*.78*flip,y+len*.7);g.strokeStyle='rgba(150,142,150,.75)';g.lineWidth=.4;g.stroke()}};
+  draws.forEach((d,i)=>{
+    const L=d.L,b=L/(d.ext||1)*.31,f=i%2?-1:1; g.save(); g.translate(d.clip.x,d.clip.y); g.rotate(d.a); // -y runs up the quickdraw to its bolt
+    g.translate(0,-L);
+    biner(0,b,d.turn[0],f,false);
+    // sling: stitched ends a little wider than the middle, with a slight bend of its own
+    const y0=b*.78,y1=L-b*.72,bend=[.5,-.7,.3,.9,-.5][i]; g.fillStyle=BLACK; g.beginPath();
+    const e=d.ext?.72:1;g.moveTo(-1.6*e,y0);g.quadraticCurveTo(-1.2*e+bend,(y0+y1)/2,-1.4*e,y1);g.lineTo(1.4*e,y1);g.quadraticCurveTo(1.3*e+bend,(y0+y1)/2,1.6*e,y0);g.closePath();g.fill();
+    biner(L-b*.86,b,d.turn[1],-f,d.turn[1]>.6);
+    g.beginPath();g.arc(0,-.3,1.5,0,7);g.fill(); // bolt
+    g.restore();
+  });
+  g.save();g.translate(foot.x,foot.y);g.scale(H/240,H/240);belayer(g);g.restore();
+  app.append(cv);
+}
+let queued=false;
+addEventListener('resize',()=>later());
+const later=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}};
+new ResizeObserver(later).observe(app);
+new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>!n.classList?.contains('rope'))))later()}).observe(app,{childList:true});
+document.fonts.ready.then(later); addEventListener('load',later); later();
 }
 </script>
 </body>
